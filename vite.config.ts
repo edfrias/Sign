@@ -9,7 +9,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Sign · Aprende lengua de signos',
+        name: 'Sign', // sin idioma: el manifiesto es uno por instalación y la UI está en es, ca y en
         short_name: 'Sign',
         description: 'Aprende lenguas de signos con lecciones, repaso y práctica con cámara.',
         lang: 'es',

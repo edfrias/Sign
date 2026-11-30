@@ -78,7 +78,7 @@ The interface language (Spanish, Catalan, English) is independent of the sign la
   as in their sources (`content/`). Sign-language names and regions are translated in the catalogs
   (`signLanguage.names`, `signLanguage.regions`), falling back to `content/languages.json`.
 - Creative Commons licence links point to the deed in the interface language (`licenseUrl`).
-- The PWA manifest (name, description) stays in Spanish: it is one per install.
+- The PWA manifest is one per install: its `name` is just "Sign" (language-neutral); the description stays in Spanish.
 
 ## Content model
 
