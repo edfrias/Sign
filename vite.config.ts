@@ -1,10 +1,46 @@
+import { createReadStream, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/**
+ * WASM de MediaPipe autoalojado: se sirve desde node_modules en desarrollo y se copia a dist/mediapipe/wasm
+ * al construir. Así siempre coincide con la versión instalada y no hace falta ningún CDN.
+ * Solo la variante clásica (con y sin SIMD), que es la que pide FilesetResolver.forVisionTasks().
+ */
+const MEDIAPIPE_WASM_DIR = fileURLToPath(new URL('./node_modules/@mediapipe/tasks-vision/wasm/', import.meta.url));
+const MEDIAPIPE_WASM_FILES = [
+  'vision_wasm_internal.js',
+  'vision_wasm_internal.wasm',
+  'vision_wasm_nosimd_internal.js',
+  'vision_wasm_nosimd_internal.wasm',
+];
+
+function mediapipeWasm(): Plugin {
+  return {
+    name: 'sign-mediapipe-wasm',
+    configureServer(server) {
+      server.middlewares.use('/mediapipe/wasm/', (req, res, next) => {
+        const file = req.url?.split('?')[0]?.replace(/^\//, '');
+        if (!file || !MEDIAPIPE_WASM_FILES.includes(file)) return next();
+        res.setHeader('Content-Type', file.endsWith('.wasm') ? 'application/wasm' : 'text/javascript');
+        createReadStream(MEDIAPIPE_WASM_DIR + file).pipe(res);
+      });
+    },
+    generateBundle() {
+      for (const file of MEDIAPIPE_WASM_FILES) {
+        this.emitFile({ type: 'asset', fileName: `mediapipe/wasm/${file}`, source: readFileSync(MEDIAPIPE_WASM_DIR + file) });
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
+    mediapipeWasm(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
@@ -30,16 +66,17 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webp,json,woff2}'],
         // El vocabulario (~10 MB, 539 fotos) no se descarga al instalar: cada foto se guarda
         // en caché la primera vez que se ve (regla /media/ de abajo). El alfabeto sí se precarga.
-        globIgnores: ['**/media/lse/vocabulario/**'],
+        globIgnores: ['**/media/lse/vocabulario/**', '**/mediapipe/**'],
         runtimeCaching: [
           {
-            // WASM de MediaPipe y modelo de manos: se guardan para uso offline
-            urlPattern: /^https:\/\/(cdn\.jsdelivr\.net\/npm\/@mediapipe|storage\.googleapis\.com\/mediapipe-models)\//,
+            // WASM de MediaPipe y modelo de manos (~19 MB, autoalojados en /mediapipe/): no se precargan
+            // al instalar; se guardan la primera vez que se abre Cámara y desde ahí funcionan sin conexión
+            urlPattern: ({ url }) => url.pathname.startsWith('/mediapipe/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'mediapipe',
-              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 90 },
-              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 10 },
+              cacheableResponse: { statuses: [200] },
             },
           },
           {

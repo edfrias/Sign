@@ -7,7 +7,7 @@
 // Genera content/<lengua>/hand-focus.json: { "<id del signo>": { x, y, scale } }.
 // Va aparte de signs*.json porque signs.bancolse.json se regenera entero al importar el vocabulario.
 // Si en una foto no se detecta ninguna mano, el signo se omite y se ve sin zoom.
-// Descarga el WASM y el modelo de MediaPipe de las mismas URLs que la práctica con cámara.
+// Usa el WASM y el modelo de MediaPipe autoalojados, los mismos que la práctica con cámara.
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'vite';

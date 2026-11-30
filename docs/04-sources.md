@@ -57,6 +57,16 @@ as `dynamic` and do not appear in camera practice.
 - `src/content/content.test.ts` fails if any third-party image lacks authorship, a licence with a
   link (`src/content/licenses.ts`) or an original page.
 
+## Bundled software models
+
+- **MediaPipe Hand Landmarker** (`public/mediapipe/hand_landmarker.task`, float16, version 1), by Google,
+  Apache 2.0 licence. Downloaded unchanged from
+  `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`
+  (SHA-256 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`). To update it, download the new
+  version to the same path and update this note. It is served by the app itself: no request goes to Google.
+- The MediaPipe **WASM runtime** comes from the `@mediapipe/tasks-vision` npm package (Apache 2.0) and is not
+  committed (see `docs/02-architecture.md`).
+
 ## Technical notes
 
 - **Fingerspelling images**: there are several variants per letter at

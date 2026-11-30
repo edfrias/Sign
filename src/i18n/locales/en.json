@@ -154,7 +154,7 @@
     "preferencesTerm": "Preferences",
     "preferencesDesc": "App language, sign language, daily goal, sound, camera strictness and whether you have already seen the welcome and this notice. Used so the app opens the way you left it.",
     "cacheTerm": "The app and photos",
-    "cacheDesc": "A copy of the app, of the sign photos you have already seen and of the hand detector, which is downloaded from the internet the first time you open Camera. Used so Sign works offline.",
+    "cacheDesc": "A copy of the app, of the sign photos you have already seen and of the hand detector, which the app loads from its own server the first time you open Camera. Used so Sign works offline.",
     "where": "Everything is stored only in this browser (local storage, IndexedDB and cache). There are no cookies, accounts or analytics, and none of this is sent to any server. You can delete it whenever you like from your browser settings, under this site’s data.",
     "persisted": "Your browser has marked this data as persistent: it will not delete it on its own to free up space.",
     "notPersisted": "Your browser might delete this data if it runs out of space or if you go a long time without visiting. Download a backup now and then; installing Sign on your home screen also helps."
@@ -340,7 +340,7 @@
     "bartol": "an unofficial presentation of the same data.",
     "software": "Software",
     "handDetection": "Hand detection:",
-    "mediapipeLicense": "(Google), Apache 2.0 licence.",
+    "mediapipeLicense": "(Google), Apache 2.0 licence. The model and its runtime are bundled with the app: it does not connect to Google.",
     "otherSoftware": "React, React Router, Dexie, i18next and Vite, MIT / Apache 2.0 licences."
   },
   "practice": {

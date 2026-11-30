@@ -154,7 +154,7 @@
     "preferencesTerm": "Preferències",
     "preferencesDesc": "Idioma de l'aplicació, llengua de signes, objectiu diari, so, exigència de la càmera i si ja has vist la benvinguda i aquest avís. Serveixen perquè l'aplicació s'obri com la vas deixar.",
     "cacheTerm": "L'aplicació i les fotos",
-    "cacheDesc": "Una còpia de l'aplicació, de les fotos de signes que ja has vist i del detector de mans, que es descarrega d'internet la primera vegada que entres a Càmera. Serveix per fer servir Sign sense connexió.",
+    "cacheDesc": "Una còpia de l'aplicació, de les fotos de signes que ja has vist i del detector de mans, que es carrega des de la mateixa aplicació la primera vegada que entres a Càmera. Serveix per fer servir Sign sense connexió.",
     "where": "Tot es desa només en aquest navegador (emmagatzematge local, IndexedDB i memòria cau). No hi ha galetes, comptes ni analítica, i res d'això s'envia a cap servidor. Ho pots esborrar quan vulguis des de la configuració del navegador, a les dades d'aquest lloc.",
     "persisted": "El navegador ha marcat aquestes dades com a persistents: no les esborrarà pel seu compte per alliberar espai.",
     "notPersisted": "El navegador podria esborrar aquestes dades si li falta espai o si passes molt de temps sense entrar-hi. Descarrega una còpia de seguretat de tant en tant; instal·lar Sign a la pantalla d'inici també hi ajuda."
@@ -340,7 +340,7 @@
     "bartol": "una presentació no oficial d'aquestes mateixes dades.",
     "software": "Programari",
     "handDetection": "Detecció de mans:",
-    "mediapipeLicense": "(Google), llicència Apache 2.0.",
+    "mediapipeLicense": "(Google), llicència Apache 2.0. El model i el seu motor van inclosos a l'aplicació: no es connecta a Google.",
     "otherSoftware": "React, React Router, Dexie, i18next i Vite, llicències MIT / Apache 2.0."
   },
   "practice": {

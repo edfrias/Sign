@@ -113,6 +113,11 @@ The loader merges `signs.json` / `units.json` with any generated `signs.<origin>
 - The 538 vocabulary photos (~9.7 MB) are **not** precached: each one is cached the first time it is
   viewed (`CacheFirst` on `/media/`), so installing the app stays light.
 - The bundle is split into `content` (sign data, changes most often), `mediapipe`, `vendor` and the app code.
+- **MediaPipe is self-hosted**: no CDN or Google request. The WASM (~11 MB, SIMD and non-SIMD variants) is
+  served from `node_modules/@mediapipe/tasks-vision/wasm` by a small Vite plugin in `vite.config.ts` (dev server)
+  and copied to `dist/mediapipe/wasm` on build, so it always matches the installed version. The hand model
+  (`public/mediapipe/hand_landmarker.task`, ~7.8 MB) is committed; see `docs/04-sources.md`. Neither is
+  precached: both are cached (`CacheFirst` on `/mediapipe/`) the first time Camera opens.
 
 ## Camera recognition
 

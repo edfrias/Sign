@@ -154,7 +154,7 @@
     "preferencesTerm": "Preferencias",
     "preferencesDesc": "Idioma de la app, lengua de signos, meta diaria, sonido, exigencia de la cámara y si ya has visto la bienvenida y este aviso. Sirven para que la app se abra como la dejaste.",
     "cacheTerm": "La app y las fotos",
-    "cacheDesc": "Una copia de la app, de las fotos de signos que ya has visto y del detector de manos, que se descarga de internet la primera vez que entras en Cámara. Sirve para usar Sign sin conexión.",
+    "cacheDesc": "Una copia de la app, de las fotos de signos que ya has visto y del detector de manos, que se carga desde la propia app la primera vez que entras en Cámara. Sirve para usar Sign sin conexión.",
     "where": "Todo se guarda solo en este navegador (almacenamiento local, IndexedDB y caché). No hay cookies, cuentas ni analítica, y nada de esto se envía a ningún servidor. Puedes borrarlo cuando quieras desde los ajustes del navegador, en los datos de este sitio.",
     "persisted": "El navegador ha marcado estos datos como persistentes: no los borrará por su cuenta para liberar espacio.",
     "notPersisted": "El navegador podría borrar estos datos si le falta espacio o si pasas mucho tiempo sin entrar. Descarga una copia de seguridad de vez en cuando; instalar Sign en la pantalla de inicio también ayuda."
@@ -340,7 +340,7 @@
     "bartol": "una presentación no oficial de esos mismos datos.",
     "software": "Software",
     "handDetection": "Detección de manos:",
-    "mediapipeLicense": "(Google), licencia Apache 2.0.",
+    "mediapipeLicense": "(Google), licencia Apache 2.0. El modelo y su motor van incluidos en la app: no se conecta a Google.",
     "otherSoftware": "React, React Router, Dexie, i18next y Vite, licencias MIT / Apache 2.0."
   },
   "practice": {
