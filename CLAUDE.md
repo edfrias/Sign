@@ -1,0 +1,27 @@
+# Sign
+
+PWA para aprender lenguas de signos (LSE con contenido completo del Banco de Imágenes de la Fundación CNSE; ASL en pruebas).
+React 18 + TypeScript + Vite, react-router, Dexie (IndexedDB) para el progreso, MediaPipe Tasks Vision para la práctica con cámara.
+Sin backend ni cuentas: todo vive en el dispositivo.
+
+## Antes de tocar nada
+
+- `PRODUCT.md`: propósito y principios del producto.
+- `docs/05-rediseno-ui.md`: **rediseño de UI/UX en curso**: tokens, navegación, pantallas y orden de implementación.
+- `docs/02-architecture.md` y `docs/03-roadmap.md` para el resto.
+
+## Comandos
+
+- `pnpm dev`: servidor de desarrollo
+- `pnpm typecheck` · `pnpm test` · `pnpm a11y` (axe con Playwright): pasar los tres antes de dar un paso por terminado
+- `pnpm build`
+- `pnpm icons`: regenera los PNG de la PWA desde `public/icon.svg`
+
+## Reglas
+
+- Idioma de la UI y de los documentos: español.
+- **Nunca inventar signos** ni describir cómo se hace uno sin fuente: el contenido sale de `content/` y de sus fuentes (`docs/04-sources.md`).
+- Las fotos de la Fundación CNSE son CC BY-NC-SA 3.0: mantener siempre la atribución visible junto a la imagen.
+- Accesibilidad: objetivos táctiles ≥ 44 px, contraste ≥ 4,5:1 en tema claro y oscuro, nunca solo color (icono + texto), elementos interactivos reales (`button`, `a`), sin `onClick` en `div`.
+- La cámara no sale del dispositivo; nada de analítica ni llamadas a servicios externos.
+- Trabajar el rediseño por pasos en una rama, un commit por paso del orden de `docs/05-rediseno-ui.md`.
