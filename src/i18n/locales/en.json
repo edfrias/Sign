@@ -340,7 +340,9 @@
     "bartol": "an unofficial presentation of the same data.",
     "software": "Software",
     "handDetection": "Hand detection:",
-    "mediapipeLicense": "(Google), Apache 2.0 licence. The model and its runtime are bundled with the app: it does not connect to Google.",
+    "mediapipeLicense": "(Google). The model and its runtime are bundled with the app: it does not connect to Google.",
+    "apacheText": "Apache 2.0 licence",
+    "modelCard": "Model card",
     "otherSoftware": "React, React Router, Dexie, i18next and Vite, MIT / Apache 2.0 licences."
   },
   "practice": {

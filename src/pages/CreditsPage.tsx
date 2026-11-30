@@ -6,6 +6,9 @@ import type { Sign } from '../content/types';
 
 const BANCO_LSE = 'https://www.fundacioncnse.org/educa/bancolse/';
 const FUNDACION_CNSE = 'https://www.fundacioncnse.org/';
+/** Ficha oficial del modelo de manos: ahí consta su licencia (Apache 2.0) */
+const MODEL_CARD =
+  'https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf';
 
 /** Todo el material de terceros incluido en la app, agrupado por autoría y licencia. */
 function thirdPartyMedia() {
@@ -119,7 +122,10 @@ export function CreditsPage() {
         <li>
           {t('credits.handDetection')}{' '}
           <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker" {...ext}>MediaPipe Hand Landmarker</a>{' '}
-          {t('credits.mediapipeLicense')}
+          {t('credits.mediapipeLicense')}{' '}
+          <a href="https://www.apache.org/licenses/LICENSE-2.0" {...ext} rel="noopener noreferrer license">{t('credits.apacheText')}</a>
+          {' · '}
+          <a href={MODEL_CARD} {...ext}>{t('credits.modelCard')}</a>
         </li>
         <li>{t('credits.otherSoftware')}</li>
       </ul>

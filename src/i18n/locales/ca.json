@@ -340,7 +340,9 @@
     "bartol": "una presentació no oficial d'aquestes mateixes dades.",
     "software": "Programari",
     "handDetection": "Detecció de mans:",
-    "mediapipeLicense": "(Google), llicència Apache 2.0. El model i el seu motor van inclosos a l'aplicació: no es connecta a Google.",
+    "mediapipeLicense": "(Google). El model i el seu motor van inclosos a l'aplicació: no es connecta a Google.",
+    "apacheText": "Llicència Apache 2.0",
+    "modelCard": "Fitxa del model",
     "otherSoftware": "React, React Router, Dexie, i18next i Vite, llicències MIT / Apache 2.0."
   },
   "practice": {
