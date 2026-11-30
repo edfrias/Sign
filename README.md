@@ -6,8 +6,9 @@ leaves the device.
 
 Repository: <https://github.com/edfrias/Sign> · Issues: <https://github.com/edfrias/Sign/issues>
 
-> The app's interface and learning content are in Spanish; it currently teaches Spanish Sign
-> Language (LSE), with American Sign Language (ASL) set up as a second language.
+> The interface is available in Spanish, Catalan and English; the learning content (glosses and sign
+> descriptions) is in Spanish, as in its sources. It currently teaches Spanish Sign Language (LSE), with
+> American Sign Language (ASL) set up as a second language.
 
 ## Getting started
 
@@ -26,6 +27,28 @@ The project uses [pnpm](https://pnpm.io/) (the version is pinned in `packageMana
 create a second lockfile.
 
 The camera requires `localhost` or HTTPS.
+
+## Hosting
+
+`pnpm build` produces a static site in `dist/` with no backend. The host must serve files of up to
+~11 MB (the MediaPipe WASM) and send `.wasm` files as `application/wasm`; common static hosts do both.
+The app makes no requests to third-party services: fonts, the MediaPipe runtime and the hand model are
+all served from the same origin.
+
+## Interface languages
+
+The interface uses [i18next](https://www.i18next.com/) with catalogs in `src/i18n/locales/`
+(`es.json` is the source, plus `ca.json` and `en.json`). Never hard-code visible text in components: add
+the key to `es.json` first, then to `ca.json` and `en.json`. Keys are typed, so a missing one fails
+`pnpm typecheck`, and a test checks that all three catalogs have the same keys and variables. Sign
+content in `content/` is not translated. Details in [Architecture](docs/02-architecture.md).
+
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens a pull request once a month: MediaPipe in its own PR and
+the remaining minor and patch updates grouped together. Review them by hand; MediaPipe updates need
+extra steps (regenerate the hand zoom, check the camera with a real webcam, and possibly update the
+model), described in [Updating MediaPipe](docs/02-architecture.md#updating-mediapipe).
 
 ## Accessibility
 
@@ -60,6 +83,7 @@ The `.claude/` folder is not tracked: Claude Code tooling is installed locally b
 - [Architecture](docs/02-architecture.md)
 - [Roadmap](docs/03-roadmap.md)
 - [Content sources and licences](docs/04-sources.md)
+- [UI/UX redesign](docs/05-rediseno-ui.md) (in Spanish)
 
 ## Adding content
 
@@ -80,16 +104,18 @@ Set `"verified": true` once a reliable dictionary or a signer has confirmed the 
 
 It works hands-free and without calibration: the photo of each letter is used as the reference.
 
-1. Open **Cámara** (Camera) and press **Empezar práctica** (Start practice) — it is the only click.
+1. Open **Camera** (*Cámara*) and press **Start practice** (*Empezar práctica*) — it is the only click.
 2. Sign the letter shown in large type. Hold it correctly for 1 second: a beep plays and the next
    letter appears. If you get stuck, it is skipped automatically after 20 s.
-3. Optional: **Calibración guiada** (Guided calibration) goes through the letters and records your
-   own hand automatically whenever you hold it still, which improves accuracy.
+3. Optional: **Settings › Calibrate with my hand** (*Ajustes › Calibrar con mi mano*) goes through the
+   letters and records your own hand automatically whenever you hold it still, which improves accuracy.
 
-If validation feels too easy or too hard, change the **Tolerancia** (Tolerance) before starting.
+If validation feels too easy or too hard, change **Settings › Strictness** (*Ajustes › Exigencia*) before
+starting.
 
 ## Licence
 
 The sign content and images in `content/` and `public/media/` include material from Fundación
 CNSE and are licensed under CC BY-NC-SA 3.0 — see [content/LICENSE.md](content/LICENSE.md) and the
-in-app **Créditos** page.
+in-app **Credits** (*Créditos*) page. The MediaPipe hand model in `public/mediapipe/` is © Google,
+Apache License 2.0 (see [docs/04-sources.md](docs/04-sources.md)).

@@ -14,9 +14,9 @@ Personal project. Priorities: learn properly, iterate quickly and not depend on 
 |---|---|---|
 | Platform | Web PWA (mobile and desktop) | Single codebase, installable, works offline |
 | Languages | Multi-language by design; initial content in **LSE** (Spanish Sign Language) | The author is a Spanish speaker; ASL is set up as the second language |
-| Interface language | Spanish (ready for i18n) | |
+| Interface language | Spanish, Catalan and English (i18next) | Sign content stays in Spanish, as in its sources |
 | Backend | None in v1; everything runs in the browser | Privacy (the camera never leaves the device) and zero cost |
-| Recognition | MediaPipe Hand Landmarker in the browser | Free, fast, works offline once the model is downloaded |
+| Recognition | MediaPipe Hand Landmarker in the browser, self-hosted | Free and fast; no third-party requests, works offline once cached |
 
 ## Users
 
@@ -29,6 +29,8 @@ Personal project. Priorities: learn properly, iterate quickly and not depend on 
 ### FR1 · Languages
 - FR1.1 Choose the active sign language (LSE, ASL…). Progress is tracked separately per language.
 - FR1.2 Adding a new language = adding a content folder, without touching code.
+- FR1.3 Choose the interface language (Spanish, Catalan, English), independent of the sign language;
+  by default, the browser's language if supported, otherwise Spanish.
 
 ### FR2 · Lessons and dictionary
 - FR2.1 Lessons grouped into units (Alphabet, Greetings, Family, Numbers…).
@@ -55,6 +57,8 @@ Personal project. Priorities: learn properly, iterate quickly and not depend on 
 - FR5.1 Store completed lessons, the review state of each sign and camera templates
   in the browser (IndexedDB).
 - FR5.2 Export and import progress as a JSON file (backup).
+- FR5.3 Ask the browser for persistent storage so progress is not evicted, and explain what is stored
+  on the device and why (one-time notice, full list in «Tú»).
 
 ## Non-functional requirements
 
@@ -62,7 +66,8 @@ Personal project. Priorities: learn properly, iterate quickly and not depend on 
 - **Performance**: hand detection ≥ 20 fps on an average laptop and ≥ 10 fps on an average phone.
 - **Accessibility**: keyboard navigable, AA contrast, captions/text for every video.
   Deaf users are a natural part of the audience, even for a personal project.
-- **Privacy**: no analytics and no accounts in v1.
+- **Privacy**: no analytics, no accounts and no cookies in v1; no requests to third-party services at
+  runtime (fonts and the hand detector are self-hosted).
 - **Maintainability**: strict TypeScript, unit tests for the logic (SRS, classifier).
 
 ## Out of scope for v1

@@ -108,7 +108,8 @@ Iconos: trazo 2 px, `stroke-linecap: round`, 24×24, `currentColor`; decorativos
 | **Repaso: recordar** | «¿Cuál es "gracias"?» + 4 fotos 2×2. | Nuevo tipo de pregunta, inverso al actual. |
 | **Resultado** | Panel inferior `aria-live`: ✓ «¡Correcto!» / ✕ «Casi», explicación de una línea, «Continuar» (+ «Ver signo» si falla). Fallo → vuelve en el repaso. | Aplica a ambos tipos. |
 | **Diccionario** | Buscador destacado, chips de categoría con scroll horizontal, recuento, leyenda (Aprendido / Cámara), rejilla de 2 columnas de tarjetas con foto. | |
-| **Tú** | Resumen (signos aprendidos, lecciones, días). Lengua y meta diaria. Cámara: pitidos, calibración. Datos: exportar/importar copia, privacidad. Créditos. | La copia de seguridad sale de la portada. |
+| **Tú** | Resumen (signos aprendidos, lecciones, días). Lengua y meta diaria. **Idioma de la app** (Castellano / Català / English). Cámara: pitidos, calibración. Datos: qué se guarda y por qué, si el almacenamiento es persistente, exportar/importar copia, privacidad. Créditos. | La copia de seguridad sale de la portada. |
+| **Aviso de datos** | En la primera visita, arriba de cualquier pantalla principal: qué guarda Sign en el dispositivo y por qué, «Entendido» y «Ver qué se guarda» (lleva a Tú). | Informativo, sin aceptar/rechazar: todo es necesario y nada sale del dispositivo. Dentro del contenido, no flotante, para no tapar nada. No vuelve a salir. |
 | **Cámara (modo foco)** | Fondo `--stage` en ambos temas. Letra objetivo enorme sobre el vídeo, foto modelo con zoom a la derecha, franja inferior con progreso de «mantén». Fila de las 18 letras de la ronda (hechas ✓, actual destacada). «Salir · Esc». | Mantiene lo que ya funciona: manos libres, legible a 1 m, pitidos + aviso visual. |
 
 ## Zoom a la mano
@@ -116,7 +117,8 @@ Iconos: trazo 2 px, `stroke-linecap: round`, 24×24, `currentColor`; decorativos
 Cada signo necesita `handFocus: { x: number, y: number, scale?: number }` (fracciones 0–1 del centro de la mano en la foto).
 
 - Calcularlo **una vez** con un script (`scripts/hand-focus.mjs`) que use el Hand Landmarker de
-  `@mediapipe/tasks-vision` sobre cada `public/media/**.webp` y escriba el campo en `content/*/signs.json`.
+  `@mediapipe/tasks-vision` sobre cada `public/media/**.webp` y escriba el resultado en `content/*/hand-focus.json`
+  (aparte de `signs*.json`, que se regeneran al importar).
 - Si no detecta mano: centro de la caja de landmarks de la persona o, en su defecto, omitir el campo
   (el componente muestra la foto completa sin zoom).
 - Componente `HandZoom`: contenedor circular `overflow: hidden`, `<img>` escalado ×2,6–3 y desplazado

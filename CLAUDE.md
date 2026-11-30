@@ -23,5 +23,6 @@ Sin backend ni cuentas: todo vive en el dispositivo.
 - **Nunca inventar signos** ni describir cómo se hace uno sin fuente: el contenido sale de `content/` y de sus fuentes (`docs/04-sources.md`).
 - Las fotos de la Fundación CNSE son CC BY-NC-SA 3.0: mantener siempre la atribución visible junto a la imagen.
 - Accesibilidad: objetivos táctiles ≥ 44 px, contraste ≥ 4,5:1 en tema claro y oscuro, nunca solo color (icono + texto), elementos interactivos reales (`button`, `a`), sin `onClick` en `div`.
-- La cámara no sale del dispositivo; nada de analítica ni llamadas a servicios externos.
+- La cámara no sale del dispositivo; nada de analítica, cookies ni llamadas a servicios externos (tipografía y MediaPipe van autoalojados).
+- Al actualizar MediaPipe (PR de Dependabot), seguir «Updating MediaPipe» en `docs/02-architecture.md`.
 - Trabajar el rediseño por pasos en una rama, un commit por paso del orden de `docs/05-rediseno-ui.md`.
