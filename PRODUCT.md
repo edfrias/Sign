@@ -54,25 +54,31 @@ Three things together, which a generic dictionary or flashcard app does not comb
 - Camera practice for the 18 static letters: hands-free validation, automatic advance and skip,
   guided calibration with the user's own hand, adjustable tolerance.
 - Credits page, attribution under every image, accessibility audit (`pnpm a11y`).
+- Interface in Spanish, Catalan and English (chosen in «Tú»; defaults to the browser's language).
+- One-time notice of what is stored on the device and why, with the full list in «Tú», and a request for
+  persistent storage so the browser does not evict progress.
 
 **Constraints**
 - Content is CC BY-NC-SA 3.0 (Fundación CNSE): attribution on every image, **no commercial use**,
   derived content under the same licence.
-- No backend, no accounts, no analytics: everything runs in the browser; the camera image never
-  leaves the device; progress lives in IndexedDB.
+- No backend, no accounts, no analytics, no cookies: everything runs in the browser; the camera image
+  never leaves the device; progress lives in IndexedDB. No third-party requests at runtime: fonts and
+  the MediaPipe hand detector are self-hosted.
 - Must work offline as an installed PWA; installation stays light (~1.2 MB precache).
 - Camera recognition only handles **static** handshapes. All vocabulary signs and 12 letters have
   movement and are learnt from photos only.
-- Interface language: Spanish.
+- Interface languages: Spanish, Catalan and English. Sign content (glosses, units, descriptions) stays in
+  Spanish, as in its sources, and is never machine-translated.
 
 **Terminology**: *signo* (sign), *glosa* (the word a sign stands for), *estático / dinámico* (without /
 with movement), *dactilología* (fingerspelling), *unidad / lección*, *repaso* (spaced review),
-*calibración*, *tolerancia*.
+*calibración*, *exigencia* (camera strictness; *tolerance* in the code).
 
 **Undecided**
 - Camera tolerance has only been tested with a virtual camera, not with real webcams and hands.
 - Whether to add videos (DILSE) for signs with movement.
 - Whether ASL (currently 3 unverified letters) becomes a real second language.
+- The Catalan and English translations have not yet been reviewed by native speakers.
 
 ## Brand Commitments
 

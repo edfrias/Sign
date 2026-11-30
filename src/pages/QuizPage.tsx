@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { db } from '../db/db';
 import { recordAnswer } from '../db/actions';
 import { findLesson } from '../content/loader';
@@ -19,6 +20,7 @@ export function QuizPage() {
   const { lessonId, unitId } = useParams();
   const mode = lessonId ? 'lesson' : unitId ? 'unit' : 'review';
   const { lang, content } = useLanguage();
+  const { t } = useTranslation();
   const [queue, setQueue] = useState<Item[] | null>(null);
   const [total, setTotal] = useState(0);
   const [index, setIndex] = useState(0);
@@ -57,20 +59,16 @@ export function QuizPage() {
     };
   }, [lessonId, unitId, lang, content]);
 
-  if (!queue) return <p>Cargando…</p>;
+  if (!queue) return <p>{t('app.loading')}</p>;
 
   if (queue.length === 0) {
     return (
       <section className="hero">
-        <h1>{mode === 'review' ? 'Nada que repasar' : 'Sin preguntas'}</h1>
+        <h1>{mode === 'review' ? t('quiz.nothingToReview') : t('quiz.noQuestions')}</h1>
         <p className="muted">
-          {mode === 'lesson'
-            ? 'Esta lección no tiene signos.'
-            : mode === 'unit'
-              ? 'Esta unidad no existe o no tiene signos.'
-              : 'Completa una lección y sus signos aparecerán aquí cuando toque repasarlos.'}
+          {mode === 'lesson' ? t('quiz.lessonEmpty') : mode === 'unit' ? t('quiz.unitEmpty') : t('quiz.reviewEmpty')}
         </p>
-        <Link to="/aprender" className="button primary">Ir a las lecciones</Link>
+        <Link to="/aprender" className="button primary">{t('quiz.goToLessons')}</Link>
       </section>
     );
   }
@@ -79,11 +77,11 @@ export function QuizPage() {
   if (!q) {
     return (
       <section className="hero">
-        <h1>¡Hecho!</h1>
-        <p>{correctCount} de {total} a la primera.</p>
-        <p className="muted">Los signos que fallaste volverán antes en el repaso diario.</p>
+        <h1>{t('quiz.done')}</h1>
+        <p>{t('quiz.score', { correct: correctCount, total })}</p>
+        <p className="muted">{t('quiz.missedComeBack')}</p>
         <Link to={mode === 'review' ? '/' : unitId ? `/aprender/${unitId}` : '/aprender'} className="button primary">
-          Volver
+          {t('app.back')}
         </Link>
       </section>
     );
@@ -98,7 +96,7 @@ export function QuizPage() {
     if (picked || !q) return;
     const ok = optionId === q.sign.id;
     setPicked(optionId);
-    setAnnouncement(resultMessage(ok, q.sign, q.kind, !ok && !q.retry));
+    setAnnouncement(resultMessage(t, ok, q.sign, q.kind, !ok && !q.retry));
     if (q.retry) return;
     if (ok) setCorrectCount((c) => c + 1);
     else setQueue((list) => [...(list ?? []), { ...q, options: shuffle(q.options), retry: true }]);
@@ -115,15 +113,15 @@ export function QuizPage() {
   const stateIcon = (id: string) =>
     optionState(id) === 'right' ? <CheckIcon /> : optionState(id) === 'wrong' ? <CloseIcon /> : null;
   const stateText = (id: string) =>
-    optionState(id) === 'right' ? ' (correcta)' : optionState(id) === 'wrong' ? ' (tu respuesta)' : '';
+    optionState(id) === 'right' ? t('quiz.stateCorrect') : optionState(id) === 'wrong' ? t('quiz.stateYours') : '';
   const isLetter = q.sign.category === 'Alfabeto';
-  const label = mode === 'lesson' ? 'Quiz de lección' : mode === 'unit' ? 'Repaso de la unidad' : 'Repaso';
+  const label = mode === 'lesson' ? t('quiz.modeLesson') : mode === 'unit' ? t('quiz.modeUnit') : t('quiz.modeReview');
 
   return (
     <section className={`quiz ${answered ? 'is-answered' : ''}`}>
       <p className="muted quiz-meta">
         {label} · {Math.min(index + 1, total)} / {total}
-        {q.retry && <span className="badge">Otra vez</span>}
+        {q.retry && <span className="badge">{t('quiz.again')}</span>}
       </p>
       <span className="bar quiz-bar" aria-hidden="true">
         <span style={{ width: `${(Math.min(index, total) / total) * 100}%` }} />
@@ -131,13 +129,13 @@ export function QuizPage() {
 
       {q.kind === 'recognize' ? (
         <>
-          <h1 className="quiz-prompt">{isLetter ? '¿Qué letra es?' : '¿Qué signo es?'}</h1>
+          <h1 className="quiz-prompt">{isLetter ? t('quiz.whichLetter') : t('quiz.whichSign')}</h1>
           <div className="quiz-media">
             <SignMedia sign={q.sign} hideAnswer={!answered} handZoom />
             {/* Mientras no haya vídeos, la descripción es la pista */}
             {!q.sign.media?.video && !q.sign.media?.image && <SignDescriptionList sign={q.sign} />}
           </div>
-          <div className="options" role="group" aria-label="Opciones">
+          <div className="options" role="group" aria-label={t('quiz.options')}>
             {q.options.map((o) => (
               <button key={o.id} type="button" className={`option ${optionState(o.id)}`} disabled={answered} onClick={() => answer(o.id)}>
                 {stateIcon(o.id)}
@@ -150,9 +148,9 @@ export function QuizPage() {
       ) : (
         <>
           <h1 className="quiz-prompt">
-            {isLetter ? <>¿Cuál es la letra «{q.sign.gloss}»?</> : <>¿Cuál es «{q.sign.gloss}»?</>}
+            {isLetter ? t('quiz.findLetter', { gloss: q.sign.gloss }) : t('quiz.findSign', { gloss: q.sign.gloss })}
           </h1>
-          <div className="options options-photos" role="group" aria-label="Elige la foto">
+          <div className="options options-photos" role="group" aria-label={t('quiz.choosePhoto')}>
             {q.options.map((o, i) => (
               <button
                 key={o.id}
@@ -169,7 +167,7 @@ export function QuizPage() {
                       {o.gloss}
                     </>
                   ) : (
-                    <>Foto {i + 1}</>
+                    t('quiz.photo', { n: i + 1 })
                   )}
                   <span className="visually-hidden">{stateText(o.id)}</span>
                 </span>

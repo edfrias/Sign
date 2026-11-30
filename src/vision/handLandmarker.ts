@@ -1,10 +1,9 @@
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
-// Debe coincidir con la versión instalada de @mediapipe/tasks-vision.
-const MEDIAPIPE_VERSION = '0.10.35';
-const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/wasm`;
-const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// Todo autoalojado, sin servicios externos: el WASM lo sirve Vite desde node_modules (vite.config.ts)
+// y el modelo está en public/mediapipe (origen y licencia en docs/04-sources.md).
+export const WASM_URL = '/mediapipe/wasm';
+export const MODEL_URL = '/mediapipe/hand_landmarker.task';
 
 type Mode = 'VIDEO' | 'IMAGE';
 

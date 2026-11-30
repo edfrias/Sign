@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { findLesson } from '../content/loader';
 import { completeLesson } from '../db/actions';
 import { useLanguage } from '../state/LanguageContext';
@@ -14,6 +15,7 @@ export function LessonPage() {
   const { lessonId = '' } = useParams();
   const [params] = useSearchParams();
   const { lang, content } = useLanguage();
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const found = findLesson(content, lessonId);
@@ -44,11 +46,11 @@ export function LessonPage() {
   if (!found) {
     return (
       <>
-        <FocusBar exitTo="/aprender" exitLabel="Salir a Aprender" />
+        <FocusBar exitTo="/aprender" exitLabel={t('app.exitToLearn')} />
         <section className="hero">
-          <h1>Lección no encontrada</h1>
-          <p className="muted">Esta lección no existe en {content.language.short} o ha cambiado de nombre.</p>
-          <Link to="/aprender" className="button primary">Ver las lecciones</Link>
+          <h1>{t('lesson.notFound')}</h1>
+          <p className="muted">{t('lesson.notFoundText', { language: content.language.short })}</p>
+          <Link to="/aprender" className="button primary">{t('lesson.seeLessons')}</Link>
         </section>
       </>
     );
@@ -61,12 +63,12 @@ export function LessonPage() {
     navigate(`/quiz/${lesson.id}`);
   }
 
-  if (!sign) return <p>La lección no tiene signos.</p>;
+  if (!sign) return <p>{t('lesson.noSigns')}</p>;
   const canZoom = !!sign.handFocus && !!sign.media?.image;
 
   return (
     <section className="lesson">
-      <FocusBar exitTo={`/aprender/${unit.id}`} exitLabel={`Salir a ${unit.title}`}>
+      <FocusBar exitTo={`/aprender/${unit.id}`} exitLabel={t('app.exitTo', { place: unit.title })}>
         <span className="segments" aria-hidden="true">
           {signs.map((s, i) => (
             <span key={s.id} className={i < index ? 'is-done' : i === index ? 'is-current' : ''} />
@@ -74,7 +76,7 @@ export function LessonPage() {
         </span>
         <span className="lesson-count">
           <span aria-hidden="true">{index + 1}/{signs.length}</span>
-          <span className="visually-hidden">Signo {index + 1} de {signs.length}</span>
+          <span className="visually-hidden">{t('lesson.signOf', { index: index + 1, total: signs.length })}</span>
         </span>
       </FocusBar>
 
@@ -85,11 +87,11 @@ export function LessonPage() {
           <ul className="sign-badges">
             {sign.kind === 'static' ? (
               <>
-                <li className="badge">Estático</li>
-                <li className="badge"><CameraIcon /> Cámara</li>
+                <li className="badge">{t('sign.static')}</li>
+                <li className="badge"><CameraIcon /> {t('sign.camera')}</li>
               </>
             ) : (
-              <li className="badge"><MoveIcon /> Con movimiento</li>
+              <li className="badge"><MoveIcon /> {t('sign.dynamic')}</li>
             )}
             {sign.verified === false && <li><UnverifiedBadge sign={sign} /></li>}
           </ul>
@@ -97,9 +99,9 @@ export function LessonPage() {
 
         <div className="lesson-media">
           {canZoom && (
-            <div className="segmented" role="group" aria-label="Vista de la foto">
-              <button type="button" aria-pressed={view === 'full'} onClick={() => setView('full')}>Signo completo</button>
-              <button type="button" aria-pressed={view === 'hand'} onClick={() => setView('hand')}>Solo la mano</button>
+            <div className="segmented" role="group" aria-label={t('lesson.photoView')}>
+              <button type="button" aria-pressed={view === 'full'} onClick={() => setView('full')}>{t('lesson.fullSign')}</button>
+              <button type="button" aria-pressed={view === 'hand'} onClick={() => setView('hand')}>{t('lesson.handOnly')}</button>
             </div>
           )}
           <SignMedia sign={sign} handZoom view={canZoom ? view : 'full'} />
@@ -111,20 +113,20 @@ export function LessonPage() {
         </div>
       </article>
 
-      <nav className="lesson-bar" aria-label="Pasar de signo">
+      <nav className="lesson-bar" aria-label={t('lesson.navigation')}>
         <div className="lesson-bar-inner">
-          <button type="button" className="icon-button bordered" disabled={index === 0} onClick={() => go(-1)} aria-label="Signo anterior">
+          <button type="button" className="icon-button bordered" disabled={index === 0} onClick={() => go(-1)} aria-label={t('lesson.previous')}>
             <ArrowLeftIcon />
           </button>
           {sign.kind === 'static' && (
             <Link to={`/practica?signo=${encodeURIComponent(sign.id)}`} className="button">
-              <CameraIcon /> Probar
+              <CameraIcon /> {t('lesson.tryIt')}
             </Link>
           )}
           {isLast ? (
-            <button type="button" className="button primary lesson-next" onClick={finish}>Completar y hacer quiz</button>
+            <button type="button" className="button primary lesson-next" onClick={finish}>{t('lesson.finish')}</button>
           ) : (
-            <button type="button" className="button primary lesson-next" onClick={() => go(1)}>Siguiente</button>
+            <button type="button" className="button primary lesson-next" onClick={() => go(1)}>{t('lesson.next')}</button>
           )}
         </div>
       </nav>

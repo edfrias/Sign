@@ -1,0 +1,29 @@
+# Dependabot: avisa con un PR cuando hay versiones nuevas de las dependencias (pnpm-lock.yaml).
+# No añade nada a la app: solo abre PR en GitHub para revisarlos a mano.
+# Al revisar un PR de MediaPipe, sigue «Updating MediaPipe» en docs/02-architecture.md
+# (el modelo de manos no es un paquete npm y Dependabot no lo vigila).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+    groups:
+      # Aparte: cambia el detector de manos y exige probar la cámara y regenerar hand-focus.json
+      mediapipe:
+        patterns:
+          - '@mediapipe/*'
+      # El resto de actualizaciones menores y de parche, juntas en un solo PR al mes
+      minor-and-patch:
+        patterns:
+          - '*'
+        exclude-patterns:
+          - '@mediapipe/*'
+        update-types:
+          - minor
+          - patch

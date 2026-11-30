@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { Unit } from '../content/types';
 import { CheckIcon, ReviewIcon } from './icons';
 
@@ -8,6 +9,7 @@ import { CheckIcon, ReviewIcon } from './icons';
  * Al final, el repaso de la unidad.
  */
 export function LessonPath({ unit, completed }: { unit: Unit; completed: ReadonlySet<string> }) {
+  const { t } = useTranslation();
   const currentId = unit.lessons.find((l) => !completed.has(l.id))?.id;
 
   return (
@@ -22,19 +24,19 @@ export function LessonPath({ unit, completed }: { unit: Unit; completed: Readonl
               <Link to={`/leccion/${lesson.id}`} className="path-link">
                 <span className="path-title">{lesson.title}</span>
                 <span className="path-meta">
-                  {lesson.signIds.length} signos
-                  {done && ' · Hecha'}
-                  {current && ' · Siguiente'}
+                  {t('path.signs', { count: lesson.signIds.length })}
+                  {done && t('path.done')}
+                  {current && t('path.next')}
                 </span>
               </Link>
               {current && (
-                <Link to={`/leccion/${lesson.id}`} className="button primary path-cta" aria-label={`Empezar ${lesson.title}`}>
-                  Empezar
+                <Link to={`/leccion/${lesson.id}`} className="button primary path-cta" aria-label={t('path.startLesson', { lesson: lesson.title })}>
+                  {t('path.start')}
                 </Link>
               )}
               {done && (
-                <Link to={`/quiz/${lesson.id}`} className="path-quiz" aria-label={`Quiz de ${lesson.title}`}>
-                  Quiz
+                <Link to={`/quiz/${lesson.id}`} className="path-quiz" aria-label={t('path.quizOf', { lesson: lesson.title })}>
+                  {t('path.quiz')}
                 </Link>
               )}
             </div>
@@ -45,8 +47,8 @@ export function LessonPath({ unit, completed }: { unit: Unit; completed: Readonl
         <span className="path-node" aria-hidden="true"><ReviewIcon /></span>
         <div className="path-body">
           <Link to={`/quiz/unidad/${unit.id}`} className="path-link">
-            <span className="path-title">Repaso de la unidad</span>
-            <span className="path-meta">Preguntas de todas las lecciones de «{unit.title}»</span>
+            <span className="path-title">{t('path.unitReview')}</span>
+            <span className="path-meta">{t('path.unitReviewMeta', { unit: unit.title })}</span>
           </Link>
         </div>
       </li>

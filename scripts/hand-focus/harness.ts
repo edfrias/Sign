@@ -2,11 +2,8 @@
 // y devuelve el centro de la caja que las contiene y la ampliación para que ocupen el círculo.
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { focusFromBox, type Box } from '../../src/content/handFocus';
-
-// Mismas URLs que src/vision/handLandmarker.ts (WASM de la versión instalada y modelo oficial)
-const WASM_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35/wasm';
-const MODEL_URL =
-  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// Mismo WASM y modelo autoalojados que la práctica con cámara
+import { MODEL_URL, WASM_URL } from '../../src/vision/handLandmarker';
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {

@@ -57,6 +57,22 @@ as `dynamic` and do not appear in camera practice.
 - `src/content/content.test.ts` fails if any third-party image lacks authorship, a licence with a
   link (`src/content/licenses.ts`) or an original page.
 
+## Bundled software models
+
+- **MediaPipe Hand Landmarker** (`public/mediapipe/hand_landmarker.task`, float16, version 1), by Google,
+  **Apache License 2.0**, as stated in the official model card ("Licensed under", page 2):
+  `https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20(Lite_Full)%20with%20Fairness%20Oct%202021.pdf`
+  (checked on 2026-11-30; PDF SHA-256 `43127ff8a92e22717f0d8c30dab3efef4641a29cbf50b15ae3de001be94ab76b`).
+  The MediaPipe repository's LICENSE covers the code only; the model's licence comes from the model card.
+  Sign's use (recognising handshapes for practice) is within its intended uses ("Gesture recognition",
+  "Hand control"); the card rules out surveillance and identity recognition. Apache 2.0 requires giving
+  recipients the licence text: `/creditos` links to it and to the model card. Downloaded unchanged from
+  `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`
+  (SHA-256 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`). To update it, download the new
+  version to the same path and update this note. It is served by the app itself: no request goes to Google.
+- The MediaPipe **WASM runtime** comes from the `@mediapipe/tasks-vision` npm package (Apache 2.0) and is not
+  committed (see `docs/02-architecture.md`).
+
 ## Technical notes
 
 - **Fingerspelling images**: there are several variants per letter at

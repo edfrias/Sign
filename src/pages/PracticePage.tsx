@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { DrawingUtils, HandLandmarker } from '@mediapipe/tasks-vision';
 import { db } from '../db/db';
@@ -33,9 +35,8 @@ const SMOOTHING_MS = 300;
 /** Para guardar una calibración, la letra pedida debe estar entre las N referencias más parecidas. */
 const CALIBRATION_TOP_N = 3;
 const TOLERANCE_KEY = 'sign.tolerance';
-/** Cuánto se parece tu mano antes de darla por buena (internamente, la tolerancia del clasificador). */
-const TOLERANCE_LABELS: Record<Tolerance, string> = { estricta: 'Alta', normal: 'Normal', flexible: 'Baja' };
-const PROXIMITY_LABELS: Record<Proximity, string> = { 'muy-cerca': 'Muy cerca', cerca: 'Cerca', lejos: 'Lejos' };
+// «Exigencia» (practice.toleranceLevels): cuánto se parece tu mano antes de darla por buena;
+// internamente, la tolerancia del clasificador.
 /** «¡Así!» solo cuando ya llevas este tramo de la barra: antes sería un elogio sin resultado. */
 const HOLD_PRAISE = 0.2;
 
@@ -48,18 +49,12 @@ function CheckIcon() {
   );
 }
 
-function cameraError(e: unknown): string {
+function cameraError(t: TFunction, e: unknown): string {
   const name = e instanceof DOMException ? e.name : '';
-  if (name === 'NotAllowedError') {
-    return 'La cámara está bloqueada para esta página. Permite el acceso desde el icono de la cámara en la barra de direcciones y vuelve a intentarlo.';
-  }
-  if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-    return 'No se encuentra ninguna cámara. Conecta una webcam y vuelve a intentarlo.';
-  }
-  if (name === 'NotReadableError') {
-    return 'Otra aplicación está usando la cámara. Ciérrala y vuelve a intentarlo.';
-  }
-  return `No se pudo iniciar la cámara: ${(e as Error)?.message ?? 'error desconocido'}. Vuelve a intentarlo.`;
+  if (name === 'NotAllowedError') return t('practice.errors.blocked');
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return t('practice.errors.notFound');
+  if (name === 'NotReadableError') return t('practice.errors.busy');
+  return t('practice.errors.unknown', { message: (e as Error)?.message ?? t('practice.errors.unknownMessage') });
 }
 
 type Status = 'idle' | 'loading' | 'running' | 'error';
@@ -83,6 +78,7 @@ function rotate(ids: string[], startId?: string) {
 
 export function PracticePage() {
   const { lang, content } = useLanguage();
+  const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const staticSigns = useMemo(() => content.signs.filter((s) => s.kind === 'static'), [content]);
   const staticIds = useMemo(() => staticSigns.map((s) => s.id), [staticSigns]);
@@ -273,7 +269,7 @@ export function PracticePage() {
         // Cámara desconectada a mitad de sesión (USB, permiso retirado, otra app): avisar y dejar reintentar
         media.getVideoTracks()[0]?.addEventListener('ended', () => {
           if (stopped) return;
-          setError('Se ha desconectado la cámara. Vuelve a conectarla y pulsa «Reintentar».');
+          setError(t('practice.errors.disconnected'));
           setStatus('error');
         });
         await video.play();
@@ -281,7 +277,7 @@ export function PracticePage() {
         loop(landmarker, video);
       } catch (e) {
         if (stopped) return;
-        setError(cameraError(e));
+        setError(cameraError(t, e));
         setStatus('error');
       }
     })();
@@ -328,7 +324,7 @@ export function PracticePage() {
             setIdle(idleState);
             if (idleState === 'abandoned') {
               // Nadie delante de la cámara desde hace minutos: se apaga por privacidad y batería
-              setNotice('La cámara se apagó porque no se vio a nadie durante 3 minutos.');
+              setNotice(t('practice.abandoned'));
               endSessionRef.current();
               return;
             }
@@ -371,7 +367,7 @@ export function PracticePage() {
     };
   }, [cameraActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (staticSigns.length === 0) return <p>Esta lengua aún no tiene signos estáticos para practicar.</p>;
+  if (staticSigns.length === 0) return <p>{t('practice.noStatic')}</p>;
 
   const active = practice ?? calibration;
   const targetId = active?.signId ?? startId;
@@ -379,7 +375,7 @@ export function PracticePage() {
   const refsReady = !!refs;
 
   // Texto y barra del panel de la cámara. Un solo mensaje cada vez, coherente con lo que mide la app.
-  const letter = `«${gloss(targetId)}»`;
+  const letter = gloss(targetId);
   const near: Proximity | null =
     practice?.phase === 'signing' && handVisible ? proximity(evaluation?.target?.distance, TOLERANCE[tolerance]) : null;
   let headline = '';
@@ -390,43 +386,43 @@ export function PracticePage() {
     if (practice.phase === 'signing') {
       const lookalike = evaluation?.best && evaluation.best.signId !== practice.signId ? gloss(evaluation.best.signId) : '';
       headline = !handVisible
-        ? 'Pon la mano delante de la cámara'
-        : evaluation?.correct && practice.hold >= HOLD_PRAISE ? '¡Así! Mantenla…'
-        : evaluation?.correct ? 'Casi: mantén la forma'
-        : lookalike ? `Parece una «${lookalike}»`
-        : near === 'cerca' ? 'Cerca: ajusta la forma de la mano'
-        : 'Fíjate en la foto y vuelve a probar';
+        ? t('practice.showHand')
+        : evaluation?.correct && practice.hold >= HOLD_PRAISE ? t('practice.holdIt')
+        : evaluation?.correct ? t('practice.almostHold')
+        : lookalike ? t('practice.looksLike', { letter: lookalike })
+        : near === 'cerca' ? t('practice.nearAdjust')
+        : t('practice.tryAgain');
       progress = practice.hold;
     } else if (practice.phase === 'success') {
       flash = 'ok';
-      flashText = `${letter} ¡bien hecha!`;
+      flashText = t('practice.wellDone', { letter });
     } else if (practice.phase === 'skipped') {
       flash = 'skip';
-      flashText = `Saltada: ${letter}`;
+      flashText = t('practice.skipped', { letter });
     }
   } else if (calibration) {
     const p = calibration.phase;
     headline =
-      p === 'preparing' ? `Calibración: prepárate para la ${letter}`
-      : p === 'waiting' ? (handVisible ? `Mantén la ${letter} quieta` : 'Pon la mano delante de la cámara')
-      : p === 'capturing' ? `Grabando tu ${letter}…`
+      p === 'preparing' ? t('practice.calibPrepare', { letter })
+      : p === 'waiting' ? (handVisible ? t('practice.calibHold', { letter }) : t('practice.showHand'))
+      : p === 'capturing' ? t('practice.calibRecording', { letter })
       : '';
     progress = calibration.progress;
     if (p === 'saved') {
       flash = 'saved';
-      flashText = `${letter} guardada`;
+      flashText = t('practice.calibSaved', { letter });
     } else if (p === 'rejected') {
       // Mismo tratamiento que un salto: ámbar y foto modelo resaltada para comparar
       flash = 'skip';
       flashText = calibration.givingUp
-        ? `No se parece a la ${letter}: pasamos a la siguiente`
-        : `No se parece a la ${letter} de la foto: otra vez`;
+        ? t('practice.calibGivingUp', { letter })
+        : t('practice.calibRetry', { letter });
     }
   }
 
   // Nadie a la vista desde hace un rato: la sesión espera, y sigue sola en cuanto vuelve la mano
   const away = idle === 'idle' && !flash && active?.phase !== 'finished';
-  if (away) headline = '¿Sigues ahí? Pon la mano delante de la cámara';
+  if (away) headline = t('practice.stillThere');
 
   const finished = active?.phase === 'finished';
   const okCount = practice ? [...practice.results.values()].filter((r) => r === 'ok').length : 0;
@@ -439,32 +435,35 @@ export function PracticePage() {
     status !== 'running' || !active ? ''
     : finished
       ? practice
-        ? `Ronda terminada. Has validado ${okCount} de ${practice.results.size}.${skippedGlosses.length ? ` Te han costado: ${skippedGlosses.join(', ')}.` : ''}`
-        : `Calibración terminada. ${calibration?.saved.size ?? 0} guardadas.`
+        ? t('practice.announceRoundDone', { ok: okCount, total: practice.results.size }) +
+          (skippedGlosses.length ? t('practice.announceStruggled', { letters: skippedGlosses.join(', ') }) : '')
+        : t('practice.announceCalibDone', { count: calibration?.saved.size ?? 0 })
     : away ? headline
     : flash ? flashText
-    : practice ? `Letra ${gloss(targetId)}, ${practice.index + 1} de ${sessionTotal}`
-    : calibration?.phase === 'preparing' ? `Calibración: prepárate para la ${letter}, ${calibration.index + 1} de ${sessionTotal}`
+    : practice ? t('practice.announceLetter', { letter, index: practice.index + 1, total: sessionTotal })
+    : calibration?.phase === 'preparing'
+      ? t('practice.announceCalibPrepare', { letter, index: calibration.index + 1, total: sessionTotal })
     : '';
 
   // Línea de estado bajo la cámara
   const statusLine = away
-    ? 'Si la mano está delante y no se detecta, busca más luz de frente.'
+    ? t('practice.moreLight')
     : calibration && !finished
-      ? `Calibrando ${calibration.index + 1} de ${sessionTotal}${handVisible ? '' : ' · sin mano a la vista'}`
+      ? t('practice.calibrating', { index: calibration.index + 1, total: sessionTotal }) +
+        (handVisible ? '' : t('practice.noHandSuffix'))
       : !handVisible
-        ? 'Sin mano a la vista'
+        ? t('practice.noHand')
         : practice?.phase === 'signing'
-          ? `${PROXIMITY_LABELS[near ?? 'lejos']} · se salta en ${Math.ceil(practice.remainingMs / 1000)} s`
-          : guess ? `Parece una «${gloss(guess)}»` : 'Mano detectada';
+          ? t('practice.skipIn', {
+              proximity: t(`practice.proximity.${near ?? 'lejos'}`),
+              seconds: Math.ceil(practice.remainingMs / 1000),
+            })
+          : guess ? t('practice.looksLike', { letter: gloss(guess) }) : t('practice.handDetected');
 
   return (
     <section className="practice">
-      <h1>Práctica con cámara</h1>
-      <p className="muted">
-        Signa la letra que aparece y mantenla un segundo: se valida sola y pasa a la siguiente, sin tocar
-        nada. La imagen se procesa en tu dispositivo y no se guarda.
-      </p>
+      <h1>{t('practice.title')}</h1>
+      <p className="muted">{t('practice.intro')}</p>
 
       <div className="practice-start">
         <button
@@ -474,52 +473,49 @@ export function PracticePage() {
           disabled={!refsReady}
           onClick={() => startSession('practice')}
         >
-          Empezar práctica <span className="button-sub">desde la {gloss(startId)}</span>
+          {t('practice.start')} <span className="button-sub">{t('practice.startFrom', { letter: gloss(startId) })}</span>
         </button>
         <details className="practice-settings">
-          <summary>Ajustes</summary>
+          <summary>{t('practice.settings')}</summary>
           <div className="practice-settings-body">
             <div className="practice-settings-row">
               <label>
-                Exigencia
+                {t('practice.tolerance')}
                 <select value={tolerance} onChange={(e) => setTolerance(e.target.value as Tolerance)} aria-describedby="exigencia-help">
-                  {Object.keys(TOLERANCE).map((t) => <option key={t} value={t}>{TOLERANCE_LABELS[t as Tolerance]}</option>)}
+                  {(Object.keys(TOLERANCE) as Tolerance[]).map((level) => (
+                    <option key={level} value={level}>{t(`practice.toleranceLevels.${level}`)}</option>
+                  ))}
                 </select>
               </label>
               <label className="check">
-                <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> Sonido
+                <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} /> {t('practice.sound')}
               </label>
             </div>
-            <p id="exigencia-help" className="muted small">Cuánto debe parecerse tu mano a la foto para dar la letra por buena.</p>
+            <p id="exigencia-help" className="muted small">{t('practice.toleranceHelp')}</p>
 
             <div className="practice-settings-row">
               <button type="button" className="button" disabled={!refsReady} onClick={() => startSession('calibrate')}>
-                Calibrar con mi mano
+                {t('practice.calibrate')}
               </button>
-              <span role="status" className="undo-status">{deleted && 'Calibración borrada.'}</span>
+              <span role="status" className="undo-status">{deleted && t('practice.calibrationDeleted')}</span>
               {deleted ? (
-                <button type="button" className="button" onClick={undoDelete}>Deshacer</button>
+                <button type="button" className="button" onClick={undoDelete}>{t('practice.undo')}</button>
               ) : (
                 calibratedIds.size > 0 && (
                   <button type="button" className="button" onClick={deleteCalibration}>
-                    Borrar mi calibración ({calibratedIds.size === 1 ? '1 letra' : `${calibratedIds.size} letras`})
+                    {t('practice.deleteCalibration', { count: calibratedIds.size })}
                   </button>
                 )
               )}
             </div>
-            <p className="muted small">
-              Funciona sin calibrar: compara tu mano con las fotos de la Fundación CNSE. Si alguna letra no se
-              valida aunque la hagas bien, grábala con tu mano. Las letras calibradas llevan un punto.
-            </p>
+            <p className="muted small">{t('practice.calibrationHelp')}</p>
           </div>
         </details>
       </div>
       <div role="status">{notice && <p className="notice">{notice}</p>}</div>
-      {!refsReady && !refsError && <p className="muted" role="status">Preparando las letras de referencia…</p>}
+      {!refsReady && !refsError && <p className="muted" role="status">{t('practice.preparingRefs')}</p>}
       {refsError && (
-        <p role="alert">
-          No se pudieron preparar las letras de referencia ({refsError}). Comprueba la conexión y recarga la página.
-        </p>
+        <p role="alert">{t('practice.refsError', { error: refsError })}</p>
       )}
 
       <div className="practice-grid">
@@ -530,7 +526,7 @@ export function PracticePage() {
           className={focusMode ? 'stage is-focus' : 'card stage'}
           role={focusMode ? 'dialog' : undefined}
           aria-modal={focusMode || undefined}
-          aria-label={focusMode ? (practice ? 'Práctica en curso' : 'Calibración en curso') : undefined}
+          aria-label={focusMode ? (practice ? t('practice.practiceRunning') : t('practice.calibrationRunning')) : undefined}
           tabIndex={focusMode ? -1 : undefined}
           onKeyDown={focusMode ? trapFocus : undefined}
         >
@@ -538,11 +534,11 @@ export function PracticePage() {
           {focusMode && (
             <div className="stage-bar">
               <span className="stage-count">
-                {practice ? 'Práctica' : 'Calibración'}
-                {!finished && active && <> · <strong>{active.index + 1}</strong> de {sessionTotal}</>}
+                {practice ? t('practice.practice') : t('practice.calibration')}
+                {!finished && active && <> · <strong>{active.index + 1}</strong> {t('practice.countOf', { total: sessionTotal })}</>}
               </span>
               <button type="button" className="button stage-exit" onClick={endSession}>
-                Salir <kbd>Esc</kbd>
+                {t('practice.exit')} <kbd>Esc</kbd>
               </button>
             </div>
           )}
@@ -571,37 +567,35 @@ export function PracticePage() {
               <div className="camera-overlay round-end">
                 {practice ? (
                   <>
-                    <h2>{skippedIds.length === 0 ? '¡Todas validadas!' : 'Ronda terminada'}</h2>
+                    <h2>{skippedIds.length === 0 ? t('practice.allValidated') : t('practice.roundDone')}</h2>
                     <p>
-                      Has validado <strong>{okCount}</strong> de {practice.results.size}{' '}
-                      {practice.results.size === 1 ? 'letra' : 'letras'}.
-                      {skippedIds.length > 0 && <> Te han costado: {skippedGlosses.join(', ')}.</>}
+                      {t('practice.validated')} <strong>{okCount}</strong>{' '}
+                      {t('practice.validatedOf', { count: practice.results.size })}
+                      {skippedIds.length > 0 && t('practice.struggled', { letters: skippedGlosses.join(', ') })}
                     </p>
                     <div className="round-end-actions">
                       {skippedIds.length > 0 ? (
                         <button type="button" className="button primary" autoFocus onClick={() => startSession('practice', undefined, skippedIds)}>
-                          Repetir las saltadas ({skippedIds.length})
+                          {t('practice.repeatSkipped', { count: skippedIds.length })}
                         </button>
                       ) : (
                         <button type="button" className="button primary" autoFocus onClick={() => startSession('practice')}>
-                          Otra ronda
+                          {t('practice.anotherRound')}
                         </button>
                       )}
-                      <button type="button" className="button stage-exit" onClick={endSession}>Volver</button>
+                      <button type="button" className="button stage-exit" onClick={endSession}>{t('practice.back')}</button>
                     </div>
-                    <p className="round-end-note">Unos minutos cada día fijan mejor el alfabeto que una sesión larga.</p>
+                    <p className="round-end-note">{t('practice.dailyTip')}</p>
                   </>
                 ) : (
                   <>
-                    <h2>Calibración terminada</h2>
-                    <p>
-                      {calibration?.saved.size === 1 ? 'Se ha guardado 1 letra' : `Se han guardado ${calibration?.saved.size ?? 0} letras`} con tu mano.
-                    </p>
+                    <h2>{t('practice.calibrationDone')}</h2>
+                    <p>{t('practice.savedLetters', { count: calibration?.saved.size ?? 0 })}</p>
                     <div className="round-end-actions">
                       <button type="button" className="button primary" autoFocus onClick={() => startSession('practice')}>
-                        Empezar práctica
+                        {t('practice.start')}
                       </button>
-                      <button type="button" className="button stage-exit" onClick={endSession}>Volver</button>
+                      <button type="button" className="button stage-exit" onClick={endSession}>{t('practice.back')}</button>
                     </div>
                   </>
                 )}
@@ -611,24 +605,24 @@ export function PracticePage() {
             {status !== 'running' && (
               <div className="camera-overlay">
                 {status === 'loading' ? (
-                  <p>Cargando detector y cámara…</p>
+                  <p>{t('practice.loadingCamera')}</p>
                 ) : status === 'error' ? (
                   <>
                     <p role="alert">{error}</p>
                     <button type="button" className="button" onClick={() => setStatus('loading')}>
-                      Reintentar
+                      {t('practice.retry')}
                     </button>
                   </>
                 ) : (
                   <div className="camera-setup">
-                    <p className="camera-setup-title">Antes de empezar</p>
+                    <p className="camera-setup-title">{t('practice.beforeStart')}</p>
                     <ul>
-                      <li>Colócate a un metro, con la cara y el pecho dentro de la imagen.</li>
-                      <li>Busca luz de frente; con una ventana detrás, la mano se ve oscura.</li>
-                      <li>Signa con la mano que prefieras: la app reconoce las dos.</li>
+                      <li>{t('practice.tipDistance')}</li>
+                      <li>{t('practice.tipLight')}</li>
+                      <li>{t('practice.tipHand')}</li>
                     </ul>
                     <button type="button" className="button" onClick={() => { unlockAudio(); setStatus('loading'); }}>
-                      Probar la cámara
+                      {t('practice.tryCamera')}
                     </button>
                   </div>
                 )}
@@ -639,16 +633,17 @@ export function PracticePage() {
           {focusMode && target?.media?.image && !finished && (
             <figure className={`stage-model ${flash === 'skip' ? 'is-highlight' : ''}`}>
               <span className="stage-model-frame">
-                <img src={target.media.image} alt={`Modelo de la letra ${target.gloss}`} />
+                <img src={target.media.image} alt={t('practice.modelOf', { letter: target.gloss })} />
                 <HandZoom sign={target} className="media-zoom" />
               </span>
-              <figcaption>{flash === 'skip' ? `Así es la ${letter}` : 'Modelo'}</figcaption>            </figure>
+              <figcaption>{flash === 'skip' ? t('practice.thisIs', { letter }) : t('practice.model')}</figcaption>
+            </figure>
           )}
           </div>
 
           {/* Las letras de la ronda: hechas con ✓, saltadas tachadas, la actual destacada */}
           {focusMode && !finished && active && roundIds.length > 1 && (
-            <ol className="round-letters" aria-label="Letras de la ronda">
+            <ol className="round-letters" aria-label={t('practice.roundLetters')}>
               {roundIds.map((id, i) => {
                 const outcome = practice ? practice.results.get(id) : calibration?.saved.has(id) ? 'ok' : undefined;
                 const current = i === active.index;
@@ -661,7 +656,7 @@ export function PracticePage() {
                     {outcome === 'ok' && <CheckIcon />}
                     {gloss(id)}
                     <span className="visually-hidden">
-                      {outcome === 'ok' ? ', hecha' : outcome === 'skipped' ? ', saltada' : ''}
+                      {outcome === 'ok' ? t('practice.srDone') : outcome === 'skipped' ? t('practice.srSkipped') : ''}
                     </span>
                   </li>
                 );
@@ -674,7 +669,7 @@ export function PracticePage() {
               <span className={focusMode ? '' : 'muted'}>{statusLine}</span>
               {!focusMode && (
                 <button type="button" className="button" onClick={endSession}>
-                  Apagar cámara
+                  {t('practice.turnOff')}
                 </button>
               )}
             </div>
@@ -682,15 +677,15 @@ export function PracticePage() {
           {focusMode && (
             <p className="stage-foot">
               {practice?.phase === 'signing' && (
-                <>Si una letra se te resiste, se salta sola a los 20 s<span className="kbd-only"> o con Espacio</span>. </>
+                <>{t('practice.skipHint')}<span className="kbd-only">{t('practice.skipHintKey')}</span>. </>
               )}
-              Fotos modelo: Fundación CNSE · CC BY-NC-SA 3.0
+              {t('practice.modelPhotos')}
             </p>
           )}
         </div>
 
         <div className="card side">
-          <h2 id="letras-titulo" className="side-title">Empieza por</h2>
+          <h2 id="letras-titulo" className="side-title">{t('practice.startWith')}</h2>
           {/* Fuera de la sesión: elegir letra cambia la que se ve aquí y por dónde empieza la práctica.
               Durante la sesión este panel queda tapado por el modo práctica. */}
           <ul className="letter-chips" aria-labelledby="letras-titulo">
@@ -702,7 +697,7 @@ export function PracticePage() {
                     type="button"
                     className={`chip-letter ${current ? 'current' : ''}`}
                     aria-current={current || undefined}
-                    aria-label={`${gloss(id)}${calibratedIds.has(id) ? ' (calibrada con tu mano)' : ''}`}
+                    aria-label={`${gloss(id)}${calibratedIds.has(id) ? t('practice.calibratedSuffix') : ''}`}
                     onClick={() => setParams({ signo: id })}
                   >
                     {gloss(id)}{calibratedIds.has(id) && <sup aria-hidden="true">•</sup>}

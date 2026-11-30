@@ -46,35 +46,42 @@ export function buildBackup(data: BackupData, now = Date.now()): Backup {
   };
 }
 
-export function backupFileName(now = new Date()): string {
-  const d = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  return `sign-progreso-${d}.json`;
+/** Fecha local AAAA-MM-DD para el nombre del fichero (el nombre se traduce en la UI). */
+export function backupDateStamp(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-export class BackupError extends Error {}
+/** Por qué no vale una copia. La UI convierte el código en un mensaje en el idioma de la persona. */
+export type BackupErrorCode = 'tooBig' | 'notJson' | 'notSign' | 'otherVersion' | 'incomplete' | 'damaged';
+
+export class BackupError extends Error {
+  constructor(readonly code: BackupErrorCode) {
+    super(code);
+  }
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 
-/** Lee y valida una copia. Lanza `BackupError` con un mensaje para la persona si no es válida. */
+/** Lee y valida una copia. Lanza `BackupError` con el motivo si no es válida. */
 export function parseBackup(text: string): Backup {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new BackupError('El fichero no es una copia de Sign: no se puede leer como JSON.');
+    throw new BackupError('notJson');
   }
   if (!isObj(raw) || raw.app !== BACKUP_APP) {
-    throw new BackupError('El fichero no es una copia de Sign.');
+    throw new BackupError('notSign');
   }
   if (raw.version !== BACKUP_VERSION) {
-    throw new BackupError('Esta copia es de otra versión de Sign. Actualiza la app y vuelve a intentarlo.');
+    throw new BackupError('otherVersion');
   }
   const { progress, reviews, templates } = raw;
   const activity = raw.activity ?? [];
   if (!Array.isArray(progress) || !Array.isArray(reviews) || !Array.isArray(templates) || !Array.isArray(activity)) {
-    throw new BackupError('La copia está incompleta o dañada.');
+    throw new BackupError('incomplete');
   }
   const okProgress = progress.every((p) => isObj(p) && isStr(p.lang) && isStr(p.lessonId) && isNum(p.completedAt));
   const okReviews = reviews.every(
@@ -85,7 +92,7 @@ export function parseBackup(text: string): Backup {
   );
   const okActivity = activity.every((a) => isObj(a) && isStr(a.day) && /^\d{4}-\d{2}-\d{2}$/.test(a.day) && isNum(a.seconds) && a.seconds >= 0);
   if (!okProgress || !okReviews || !okTemplates || !okActivity) {
-    throw new BackupError('La copia está dañada: algunos datos no tienen el formato esperado.');
+    throw new BackupError('damaged');
   }
   return buildBackup(
     {
@@ -142,14 +149,12 @@ export function mergeBackup(local: BackupData, incoming: BackupData): BackupData
   };
 }
 
-/** Resumen legible de una copia, para confirmar antes de importar. */
-export function describeBackup(b: BackupData): string {
-  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-  const letters = new Set(b.templates.map((t) => t.signId)).size;
-  return [
-    n(b.progress.length, 'lección completada', 'lecciones completadas'),
-    n(b.reviews.length, 'signo en repaso', 'signos en repaso'),
-    n(letters, 'letra calibrada', 'letras calibradas'),
-    ...(b.activity?.length ? [n(b.activity.length, 'día de estudio', 'días de estudio')] : []),
-  ].join(', ');
+/** Qué trae una copia, para confirmar antes de importar (la UI lo pone en palabras). */
+export function backupCounts(b: BackupData) {
+  return {
+    lessons: b.progress.length,
+    reviews: b.reviews.length,
+    letters: new Set(b.templates.map((t) => t.signId)).size,
+    days: b.activity?.length ?? 0,
+  };
 }

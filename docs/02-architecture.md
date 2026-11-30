@@ -9,8 +9,10 @@
 | UI | React 18 + React Router 7 |
 | PWA | `vite-plugin-pwa` (Workbox service worker) |
 | Persistence | IndexedDB via Dexie |
-| Vision | `@mediapipe/tasks-vision` (Hand Landmarker) |
+| Vision | `@mediapipe/tasks-vision` (Hand Landmarker), self-hosted: WASM and model served by the app |
 | Tests | Vitest 5 |
+| Interface language | i18next + react-i18next (Spanish, Catalan, English) |
+| Dependency updates | Dependabot (`.github/dependabot.yml`): monthly PRs, MediaPipe in its own group |
 | Accessibility | axe-core: `scripts/a11y.mjs` (Playwright + the system's Chrome) and console warnings during development (`src/dev/axeDev.ts`) |
 
 ## Overview
@@ -32,6 +34,7 @@
 ## Repository layout
 
 ```
+.github/dependabot.yml      monthly dependency-update PRs (see "Updating MediaPipe")
 content/
   languages.json            index of available languages
   lse/
@@ -43,6 +46,7 @@ content/
   asl/ ...
   LICENSE.md                licence of the content (CC BY-NC-SA 3.0)
 public/media/<language>/    own or openly licensed videos/images
+public/mediapipe/           hand_landmarker.task (MediaPipe hand model, Apache 2.0; WASM comes from node_modules)
 scripts/                    content import and accessibility audit
 src/
   content/                  content types, loading and licences
@@ -50,12 +54,34 @@ src/
   quiz/                     question generation
   vision/                   MediaPipe, feature extraction, classifier, hands-free sessions
   db/                       Dexie schema and actions
-  state/                    active language (React context)
+  state/                    active sign language (React context)
+  i18n/                     interface language: i18next setup and catalogs (locales/es|ca|en.json)
   pages/                    screens
   components/               reusable components
   dev/                      development-only tools (axe)
 docs/                       this documentation
 ```
+
+## Interface language (i18n)
+
+The interface language (Spanish, Catalan, English) is independent of the sign language being learned
+(`state/LanguageContext`).
+
+- `src/i18n/index.ts` sets up i18next with the three catalogs bundled into the app: no network requests,
+  so it works offline. Initial language: the one saved in `localStorage` (`sign.locale`); otherwise the
+  first browser language the app supports; otherwise Spanish. It keeps `<html lang>` and the document
+  title in sync. It is changed from **You › App language**.
+- `locales/es.json` is the source: new keys go there first. Keys are typed from it (`i18next.d.ts`), so a
+  missing key fails `pnpm typecheck`, and `i18n.test.ts` checks that `ca` and `en` have the same keys and
+  `{{variables}}` as `es`.
+- Plurals use i18next suffixes (`_one`, `_other`) with `count`.
+- Pure logic does not produce UI text: it returns data or codes (`backupCounts`, `BackupError.code`,
+  `languageSummary`) and the screen translates them.
+- **Content is not translated**: glosses, units, lessons, categories and sign descriptions stay in Spanish,
+  as in their sources (`content/`). Sign-language names and regions are translated in the catalogs
+  (`signLanguage.names`, `signLanguage.regions`), falling back to `content/languages.json`.
+- Creative Commons licence links point to the deed in the interface language (`licenseUrl`).
+- The PWA manifest is one per install: its `name` is just "Sign" (language-neutral); the description stays in Spanish.
 
 ## Content model
 
@@ -90,6 +116,11 @@ The loader merges `signs.json` / `units.json` with any generated `signs.<origin>
 - The 538 vocabulary photos (~9.7 MB) are **not** precached: each one is cached the first time it is
   viewed (`CacheFirst` on `/media/`), so installing the app stays light.
 - The bundle is split into `content` (sign data, changes most often), `mediapipe`, `vendor` and the app code.
+- **MediaPipe is self-hosted**: no CDN or Google request. The WASM (~11 MB, SIMD and non-SIMD variants) is
+  served from `node_modules/@mediapipe/tasks-vision/wasm` by a small Vite plugin in `vite.config.ts` (dev server)
+  and copied to `dist/mediapipe/wasm` on build, so it always matches the installed version. The hand model
+  (`public/mediapipe/hand_landmarker.task`, ~7.8 MB) is committed; see `docs/04-sources.md`. Neither is
+  precached: both are cached (`CacheFirst` on `/mediapipe/`) the first time Camera opens.
 
 ## Camera recognition
 
@@ -125,8 +156,33 @@ L–R 0.29. That is why the "normal" tolerance also requires the target to be th
 
 v2 (dynamic signs): record sequences of vectors and compare them with *Dynamic Time Warping*.
 
-The `hand_landmarker.task` model (~8 MB) and the WASM files are downloaded the first time,
-and the service worker caches them for offline use.
+The `hand_landmarker.task` model (~8 MB) and the WASM files are served by the app itself (see
+"Offline caching and bundle"): the first time Camera opens they are fetched from Sign's own origin and
+the service worker caches them for offline use.
+
+## Updating MediaPipe
+
+MediaPipe has two parts that are updated separately. Neither needs chasing: the lockfile pins the runtime
+and the model URL is versioned, so nothing breaks if they are left alone. Update when there is a reason (a
+bug fix, a browser compatibility issue, better accuracy).
+
+- **Runtime** (`@mediapipe/tasks-vision`, npm). Dependabot opens a monthly PR in its own `mediapipe` group.
+  The WASM comes from the installed package, so updating the package updates the runtime; there is no
+  version to change in the code.
+- **Model** (`public/mediapipe/hand_landmarker.task`). Not an npm package, so Dependabot does not watch it.
+  When reviewing a MediaPipe PR, check whether Google has published a newer version on the
+  [Hand Landmarker page](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) (the URL
+  ends in `/float16/<version>/`). To update it, download it to the same path and update the source,
+  licence (model card) and SHA-256 in `docs/04-sources.md`.
+
+After updating either part, the detector may place the hand points slightly differently:
+
+1. Run `pnpm hand-focus` and commit the new `content/*/hand-focus.json` (hand zoom of every photo).
+2. Try camera practice with a real webcam and several letters (the tolerance is tuned to the current
+   detector), and check that the Camera screen loads with no requests outside the app.
+3. Calibrations people have saved were recorded with the previous detector; if recognition gets worse,
+   recalibrating fixes it.
+4. Run `pnpm typecheck`, `pnpm test`, `pnpm a11y` and `pnpm build` as usual.
 
 ## Spaced repetition (SM-2)
 
@@ -135,6 +191,18 @@ Each sign has `{ ease, interval, repetitions, due }`. After each answer it is gr
 - ≥ 3 → interval 1, 6 and then `interval × ease`; `ease` is adjusted according to the grade (minimum 1.3).
 
 ## Persistence (Dexie)
+
+**Persistent storage.** After an explicit action (completing a lesson, answering, calibrating, importing a
+backup) the app asks the browser once per session for persistent storage (`src/db/persist.ts`), so it does
+not evict the progress when space is short. Chrome grants it silently based on engagement; Firefox asks the
+user. Never from a timer, so the Firefox prompt never appears out of nowhere.
+
+**Storage notice.** The first time any main screen opens, `StorageNotice` explains what is stored and why,
+like a cookie banner but without asking for consent: everything is needed for the app to work and nothing
+leaves the device. It sits inside the content (not floating) so it never covers anything, and once dismissed
+(`sign.storageNotice`) it does not come back. The full list is in **You › Data and privacy**
+(`StorageDetails`), which also shows whether the browser has made the storage persistent.
+
 
 | Table | Key | Contents |
 |---|---|---|
@@ -158,6 +226,7 @@ lessons are joined (the earliest date wins), each sign keeps the most recently r
 each letter keeps its most recent calibration, and each day keeps the larger study time (adding them
 would count the same day twice). `activity` is optional, so copies from before the daily goal still import.
 
-The active language is stored in `localStorage` (`sign.lang`) to avoid a flash on start-up;
-the camera tolerance in `sign.tolerance`, camera beeps in `sign.sound`, the daily goal in `sign.goal`
-and the first-run flag in `sign.welcomed`.
+The active sign language is stored in `localStorage` (`sign.lang`) to avoid a flash on start-up; the
+interface language in `sign.locale`, the camera tolerance in `sign.tolerance`, camera beeps in
+`sign.sound`, the daily goal in `sign.goal`, the first-run flag in `sign.welcomed` and the dismissed
+storage notice in `sign.storageNotice`.

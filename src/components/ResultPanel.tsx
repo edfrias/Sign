@@ -1,14 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { Sign } from '../content/types';
 import type { QuestionKind } from '../quiz/buildQuiz';
 import { SignDescriptionList, SignMedia } from './SignCard';
 import { CheckIcon, CloseIcon } from './icons';
 
+/** Línea de explicación bajo «¡Correcto!» o «Casi». */
+function resultDetail(t: TFunction, correct: boolean, sign: Sign, kind: QuestionKind, comesBack: boolean) {
+  const gloss = sign.gloss;
+  if (correct) return t('result.correctDetail', { gloss });
+  const why = kind === 'recall' ? t('result.recallDetail', { gloss }) : t('result.recognizeDetail', { gloss });
+  return comesBack ? `${why} ${t('result.comesBack')}` : why;
+}
+
 /** Texto de una línea con lo que ha pasado: también es lo que se anuncia al lector de pantalla. */
-export function resultMessage(correct: boolean, sign: Sign, kind: QuestionKind, comesBack: boolean) {
-  if (correct) return `¡Correcto! Es «${sign.gloss}».`;
-  const why = kind === 'recall' ? `«${sign.gloss}» es la foto marcada como correcta.` : `Era «${sign.gloss}».`;
-  return `Casi. ${why}${comesBack ? ' Volverá a salir antes de terminar.' : ''}`;
+export function resultMessage(t: TFunction, correct: boolean, sign: Sign, kind: QuestionKind, comesBack: boolean) {
+  const title = correct ? t('result.correct') : `${t('result.almost')}.`;
+  return `${title} ${resultDetail(t, correct, sign, kind, comesBack)}`;
 }
 
 /**
@@ -28,13 +37,14 @@ export function ResultPanel({
   comesBack: boolean;
   onContinue: () => void;
 }) {
+  const { t } = useTranslation();
   const [showSign, setShowSign] = useState(false);
   const continueRef = useRef<HTMLButtonElement>(null);
 
   // El botón pulsado queda desactivado: el foco pasa a «Continuar» para seguir con el teclado
   useEffect(() => continueRef.current?.focus(), []);
 
-  const detail = resultMessage(correct, sign, kind, comesBack).replace(/^(¡Correcto!|Casi\.) /, '');
+  const detail = resultDetail(t, correct, sign, kind, comesBack);
   return (
     <section className={`result-panel ${correct ? 'is-correct' : 'is-wrong'}`} aria-labelledby="resultado-titulo">
       <div className="result-inner">
@@ -48,18 +58,18 @@ export function ResultPanel({
           <div className="result-text">
             <h2 id="resultado-titulo" className="result-title">
               <span className="result-icon">{correct ? <CheckIcon /> : <CloseIcon />}</span>
-              {correct ? '¡Correcto!' : 'Casi'}
+              {correct ? t('result.correct') : t('result.almost')}
             </h2>
             <p>{detail}</p>
           </div>
           <div className="result-actions">
             {!correct && (
               <button type="button" className="button" aria-expanded={showSign} onClick={() => setShowSign((v) => !v)}>
-                {showSign ? 'Ocultar signo' : 'Ver signo'}
+                {showSign ? t('result.hideSign') : t('result.showSign')}
               </button>
             )}
             <button ref={continueRef} type="button" className="button primary" onClick={onContinue}>
-              Continuar
+              {t('result.continue')}
             </button>
           </div>
         </div>
