@@ -13,6 +13,10 @@ a11y-report/
 # Cada desarrollador las instala por su cuenta: ver "Development tools" en el README.
 .claude/
 
+# Estado local de Impeccable y manual visual en PDF (binario pesado): fuera del repo.
+.impeccable/
+docs/Sign_UI_UX_Visual_Manual_v1_1.pdf
+
 # impeccable-ignore-start
 # Ephemeral output, runtime state, and per-dev overrides.
 # Shared artifacts stay tracked: config.json, live/config.json,
