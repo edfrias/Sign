@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { LanguageContent, Unit } from '../content/types';
 import { HandZoom } from './HandZoom';
 import { CheckIcon } from './icons';
@@ -16,6 +17,7 @@ export function unitPreview(content: LanguageContent, unit: Unit) {
 
 /** Fila de unidad: foto, título, subtítulo y barra de lecciones hechas. */
 export function UnitRow({ content, unit, done }: { content: LanguageContent; unit: Unit; done: number }) {
+  const { t } = useTranslation();
   const total = unit.lessons.length;
   const preview = unitPreview(content, unit);
   const complete = done === total;
@@ -31,8 +33,8 @@ export function UnitRow({ content, unit, done }: { content: LanguageContent; uni
           </span>
           <span className={complete ? 'unit-row-count is-complete' : 'unit-row-count'}>
             {complete && <CheckIcon />}
-            {done} de {total}
-            <span className="visually-hidden"> lecciones hechas</span>
+            {t('unitRow.progress', { done, total })}
+            <span className="visually-hidden">{t('unitRow.lessonsDone')}</span>
           </span>
         </span>
       </span>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { LanguageContent, Unit } from '../content/types';
 import { useLanguage } from '../state/LanguageContext';
 import { useCompletedLessons, useLearnedSigns } from '../progress/hooks';
@@ -11,15 +12,16 @@ import { ArrowLeftIcon, CameraIcon, CheckIcon, MoveIcon } from '../components/ic
 export function UnitPage() {
   const { unitId = '' } = useParams();
   const { lang, content } = useLanguage();
+  const { t } = useTranslation();
   const completed = useCompletedLessons(lang);
   const unit = content.units.find((u) => u.id === unitId);
 
   if (!unit) {
     return (
       <section className="hero">
-        <h1>Unidad no encontrada</h1>
-        <p className="muted">Esta unidad no existe en {content.language.short} o ha cambiado de nombre.</p>
-        <Link to="/aprender" className="button primary">Ver las unidades</Link>
+        <h1>{t('unit.notFound')}</h1>
+        <p className="muted">{t('unit.notFoundText', { language: content.language.short })}</p>
+        <Link to="/aprender" className="button primary">{t('unit.seeUnits')}</Link>
       </section>
     );
   }
@@ -28,16 +30,16 @@ export function UnitPage() {
   const done = unit.lessons.filter((l) => completed.has(l.id)).length;
   return (
     <>
-      <Link to="/aprender" className="back-link"><ArrowLeftIcon /> Aprender</Link>
+      <Link to="/aprender" className="back-link"><ArrowLeftIcon /> {t('tabs.learn')}</Link>
       <header className="page-head">
         <h1>{unit.title}</h1>
-        <p className="muted">{unit.description} · {done} de {unit.lessons.length} lecciones hechas</p>
+        <p className="muted">{unit.description} · {t('unit.lessonsDone', { done, total: unit.lessons.length })}</p>
       </header>
 
       {isAlphabetUnit(content, unit) && <AlphabetGrid content={content} unit={unit} lang={lang} />}
 
       <section aria-labelledby="unidad-lecciones">
-        <h2 id="unidad-lecciones" className="section-title">Lecciones</h2>
+        <h2 id="unidad-lecciones" className="section-title">{t('unit.lessons')}</h2>
         <LessonPath unit={unit} completed={completed} />
       </section>
     </>
@@ -45,14 +47,11 @@ export function UnitPage() {
 }
 
 type Filter = 'all' | 'static' | 'dynamic';
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Todas' },
-  { id: 'static', label: 'Estáticas' },
-  { id: 'dynamic', label: 'Con movimiento' },
-];
+const FILTERS: Filter[] = ['all', 'static', 'dynamic'];
 
 /** Las letras del alfabeto en cuadrícula de 5: aprendida, estática (se practica con cámara) o con movimiento. */
 function AlphabetGrid({ content, unit, lang }: { content: LanguageContent; unit: Unit; lang: string }) {
+  const { t } = useTranslation();
   const learned = useLearnedSigns(lang);
   const [filter, setFilter] = useState<Filter>('all');
 
@@ -70,34 +69,34 @@ function AlphabetGrid({ content, unit, lang }: { content: LanguageContent; unit:
     <section className="alphabet" aria-labelledby="letras-titulo">
       <div className="section-head">
         <div>
-          <h2 id="letras-titulo" className="section-title">Letras</h2>
-          <p className="muted">{learnedCount} de {letters.length} aprendidas</p>
+          <h2 id="letras-titulo" className="section-title">{t('unit.letters')}</h2>
+          <p className="muted">{t('unit.lettersLearned', { learned: learnedCount, total: letters.length })}</p>
         </div>
         {hasStatic && (
-          <Link to="/practica" className="button primary"><CameraIcon /> Deletrear con cámara</Link>
+          <Link to="/practica" className="button primary"><CameraIcon /> {t('unit.spellWithCamera')}</Link>
         )}
       </div>
 
-      <div className="segmented" role="group" aria-label="Filtrar letras">
+      <div className="segmented" role="group" aria-label={t('unit.filterLetters')}>
         {FILTERS.map((f) => (
-          <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-            {f.label}
+          <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            {t(`unit.filters.${f}`)}
           </button>
         ))}
       </div>
 
-      <ul className="legend" aria-label="Leyenda">
-        <li><span className="legend-icon is-ok"><CheckIcon /></span> Aprendida</li>
-        <li><span className="legend-icon"><CameraIcon /></span> Estática: se practica con cámara</li>
-        <li><span className="legend-icon"><MoveIcon /></span> Con movimiento</li>
+      <ul className="legend" aria-label={t('unit.legend')}>
+        <li><span className="legend-icon is-ok"><CheckIcon /></span> {t('unit.legendLearned')}</li>
+        <li><span className="legend-icon"><CameraIcon /></span> {t('unit.legendStatic')}</li>
+        <li><span className="legend-icon"><MoveIcon /></span> {t('unit.legendDynamic')}</li>
       </ul>
 
       <ul className="letter-grid">
         {shown.map(({ sign, lessonId }) => {
           const isLearned = learned?.has(sign.id);
           const status = [
-            isLearned ? 'aprendida' : 'sin aprender',
-            sign.kind === 'static' ? 'estática, se practica con cámara' : 'con movimiento',
+            isLearned ? t('unit.statusLearned') : t('unit.statusNotLearned'),
+            sign.kind === 'static' ? t('unit.statusStatic') : t('unit.statusDynamic'),
           ].join(', ');
           return (
             <li key={sign.id}>

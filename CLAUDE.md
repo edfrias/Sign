@@ -19,7 +19,7 @@ Sin backend ni cuentas: todo vive en el dispositivo.
 
 ## Reglas
 
-- Idioma de la UI y de los documentos: español.
+- Idioma de los documentos: español. La UI está en castellano, catalán e inglés con i18next (`src/i18n/`): ningún texto visible escrito a mano en los componentes; cada clave nueva va primero a `es.json` y después a `ca.json` y `en.json`. El contenido de signos (`content/`) no se traduce.
 - **Nunca inventar signos** ni describir cómo se hace uno sin fuente: el contenido sale de `content/` y de sus fuentes (`docs/04-sources.md`).
 - Las fotos de la Fundación CNSE son CC BY-NC-SA 3.0: mantener siempre la atribución visible junto a la imagen.
 - Accesibilidad: objetivos táctiles ≥ 44 px, contraste ≥ 4,5:1 en tema claro y oscuro, nunca solo color (icono + texto), elementos interactivos reales (`button`, `a`), sin `onClick` en `div`.

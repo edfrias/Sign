@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { signLanguageLabel } from '../i18n';
 import type { Sign } from '../content/types';
 import { useLanguage } from '../state/LanguageContext';
 import { useLearnedSigns } from '../progress/hooks';
@@ -12,6 +14,7 @@ const normalize = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '
 
 export function DictionaryPage() {
   const { lang, content } = useLanguage();
+  const { t } = useTranslation();
   const learned = useLearnedSigns(lang);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
@@ -31,18 +34,20 @@ export function DictionaryPage() {
   return (
     <section className="dictionary">
       <header className="page-head">
-        <h1>Diccionario</h1>
-        <p className="muted">{content.language.name} · {content.signs.length} signos</p>
+        <h1>{t('dictionary.title')}</h1>
+        <p className="muted">
+          {signLanguageLabel(t, content.language).name} · {t('signLanguage.signs', { count: content.signs.length })}
+        </p>
       </header>
 
       <label className="search">
-        <span className="visually-hidden">Buscar palabra</span>
+        <span className="visually-hidden">{t('dictionary.searchLabel')}</span>
         <DictionaryIcon />
-        <input type="search" placeholder="Buscar palabra…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" placeholder={t('dictionary.searchPlaceholder')} value={query} onChange={(e) => setQuery(e.target.value)} />
       </label>
 
-      <div className="chips" role="group" aria-label="Categoría">
-        <button type="button" className="chip" aria-pressed={category === ''} onClick={() => setCategory('')}>Todas</button>
+      <div className="chips" role="group" aria-label={t('dictionary.category')}>
+        <button type="button" className="chip" aria-pressed={category === ''} onClick={() => setCategory('')}>{t('dictionary.all')}</button>
         {categories.map((c) => (
           <button key={c} type="button" className="chip" aria-pressed={category === c} onClick={() => setCategory(c)}>
             {c}
@@ -51,15 +56,15 @@ export function DictionaryPage() {
       </div>
 
       <div className="dict-meta">
-        <p role="status">{results.length} {results.length === 1 ? 'signo' : 'signos'}</p>
-        <ul className="legend" aria-label="Leyenda">
-          <li><span className="is-ok"><CheckIcon /></span> Aprendido</li>
-          <li><CameraIcon /> Se practica con cámara</li>
+        <p role="status">{t('dictionary.results', { count: results.length })}</p>
+        <ul className="legend" aria-label={t('dictionary.legend')}>
+          <li><span className="is-ok"><CheckIcon /></span> {t('dictionary.learned')}</li>
+          <li><CameraIcon /> {t('dictionary.camera')}</li>
         </ul>
       </div>
 
       {results.length === 0 ? (
-        <p className="muted">Ningún signo coincide. Prueba con otra palabra o con «Todas» las categorías.</p>
+        <p className="muted">{t('dictionary.noResults')}</p>
       ) : (
         <>
           {hasPhotos && <PhotoCredit />}
@@ -77,6 +82,7 @@ export function DictionaryPage() {
 }
 
 function DictCard({ sign, learned, lessonId }: { sign: Sign; learned: boolean; lessonId?: string }) {
+  const { t } = useTranslation();
   const body = (
     <>
       <span className="dict-photo">
@@ -86,7 +92,7 @@ function DictCard({ sign, learned, lessonId }: { sign: Sign; learned: boolean; l
             <HandZoom sign={sign} className="media-zoom" />
           </>
         ) : (
-          <span className="dict-photo-empty">Sin foto</span>
+          <span className="dict-photo-empty">{t('dictionary.noPhoto')}</span>
         )}
       </span>
       <span className="dict-name">
@@ -96,8 +102,8 @@ function DictCard({ sign, learned, lessonId }: { sign: Sign; learned: boolean; l
           {sign.kind === 'static' && <CameraIcon />}
         </span>
         <span className="visually-hidden">
-          {learned ? ', aprendido' : ''}
-          {sign.kind === 'static' ? ', se practica con cámara' : ''}
+          {learned ? t('dictionary.srLearned') : ''}
+          {sign.kind === 'static' ? t('dictionary.srCamera') : ''}
         </span>
       </span>
     </>

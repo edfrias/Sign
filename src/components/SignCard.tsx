@@ -1,19 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { Sign } from '../content/types';
+import { useTranslation } from 'react-i18next';
+import type { Sign, SignDescription } from '../content/types';
 import { licenseUrl } from '../content/licenses';
+import { currentLocale } from '../i18n';
 import { HandZoom } from './HandZoom';
 import { CompassIcon, FaceIcon, HandIcon, MoveIcon, PinIcon } from './icons';
 
-const LABELS: Record<string, string> = {
-  handshape: 'Configuración',
-  orientation: 'Orientación',
-  location: 'Ubicación',
-  movement: 'Movimiento',
-  nonManual: 'Expresión',
-};
-
-const ICONS: Record<string, ReactNode> = {
+const ICONS: Record<keyof SignDescription, ReactNode> = {
   handshape: <HandIcon />,
   orientation: <CompassIcon />,
   location: <PinIcon />,
@@ -23,13 +17,14 @@ const ICONS: Record<string, ReactNode> = {
 
 /** Atribución exigida por la licencia: autoría, enlace a la fuente original y a la licencia. */
 function Credit({ sign, noLink }: { sign: Sign; noLink?: boolean }) {
+  const { t } = useTranslation();
   const media = sign.media;
   if (!media?.credit) return null;
-  const licUrl = licenseUrl(media.license);
+  const licUrl = licenseUrl(media.license, currentLocale());
   return (
     <figcaption>
       {!noLink && sign.source?.startsWith('http') ? (
-        <a href={sign.source} target="_blank" rel="noopener noreferrer" title="Página original">{media.credit}</a>
+        <a href={sign.source} target="_blank" rel="noopener noreferrer" title={t('sign.originalPage')}>{media.credit}</a>
       ) : (
         media.credit
       )}
@@ -40,16 +35,17 @@ function Credit({ sign, noLink }: { sign: Sign; noLink?: boolean }) {
         </>
       )}
       {' · '}
-      <Link to="/creditos">Créditos</Link>
+      <Link to="/creditos">{t('attribution.credits')}</Link>
     </figcaption>
   );
 }
 
 export function SignLinks({ sign }: { sign: Sign }) {
+  const { t } = useTranslation();
   if (!sign.links?.length) return null;
   return (
     <p className="links">
-      Ver en:{' '}
+      {t('sign.seeIn')}{' '}
       {sign.links.map((l, i) => (
         <span key={l.url}>
           {i > 0 && ' · '}
@@ -76,9 +72,10 @@ export function SignMedia({
   handZoom?: boolean;
   view?: 'full' | 'hand';
 }) {
+  const { t } = useTranslation();
   const [slow, setSlow] = useState(false);
   const media = sign.media;
-  const label = hideAnswer ? 'Signo a adivinar' : `Signo ${sign.gloss}`;
+  const label = hideAnswer ? t('sign.toGuess') : t('sign.named', { gloss: sign.gloss });
 
   if (media?.video) {
     return (
@@ -94,10 +91,10 @@ export function SignMedia({
           ref={(el) => {
             if (el) el.playbackRate = slow ? 0.5 : 1;
           }}
-          aria-label={`Vídeo: ${label}`}
+          aria-label={t('sign.video', { label })}
         />
         <button type="button" className="chip" onClick={() => setSlow((s) => !s)}>
-          {slow ? 'Velocidad normal' : 'Más lento (0,5×)'}
+          {slow ? t('sign.normalSpeed') : t('sign.slower')}
         </button>
         <Credit sign={sign} noLink={hideAnswer} />
       </figure>
@@ -106,7 +103,7 @@ export function SignMedia({
   if (media?.image && view === 'hand' && sign.handFocus) {
     return (
       <figure className="media media-hand">
-        <span className="media-hand-frame" role="img" aria-label={`${label}: detalle de la mano`}>
+        <span className="media-hand-frame" role="img" aria-label={t('sign.handDetail', { label })}>
           <HandZoom sign={sign} />
         </span>
         <Credit sign={sign} noLink={hideAnswer} />
@@ -125,23 +122,24 @@ export function SignMedia({
     );
   }
   return (
-    <div className="media media-empty" role="img" aria-label={`Sin vídeo: ${label}`}>
+    <div className="media media-empty" role="img" aria-label={t('sign.noVideoLabel', { label })}>
       <span aria-hidden="true">✋</span>
-      <small>Sin vídeo todavía</small>
+      <small>{t('sign.noVideoYet')}</small>
     </div>
   );
 }
 
 export function SignDescriptionList({ sign }: { sign: Sign }) {
-  const entries = Object.entries(sign.description).filter(([, v]) => v);
+  const { t } = useTranslation();
+  const entries = (Object.entries(sign.description) as [keyof SignDescription, string | undefined][]).filter(([, v]) => v);
   if (entries.length === 0) {
-    return sign.media ? <p className="muted desc">Fíjate en la imagen: es la referencia de este signo.</p> : null;
+    return sign.media ? <p className="muted desc">{t('sign.lookAtImage')}</p> : null;
   }
   return (
     <dl className="desc">
       {entries.map(([k, v]) => (
         <div key={k}>
-          <dt>{ICONS[k]}{LABELS[k] ?? k}</dt>
+          <dt>{ICONS[k]}{t(`sign.fields.${k}`)}</dt>
           <dd>{v}</dd>
         </div>
       ))}
@@ -155,10 +153,11 @@ export function VariantLabel({ sign }: { sign: Sign }) {
 }
 
 export function UnverifiedBadge({ sign }: { sign: Sign }) {
+  const { t } = useTranslation();
   if (sign.verified !== false) return null;
   return (
-    <span className="badge warn" title="Descripción pendiente de contrastar con un diccionario o una persona signante">
-      Sin verificar
+    <span className="badge warn" title={t('sign.unverifiedHint')}>
+      {t('sign.unverified')}
     </span>
   );
 }

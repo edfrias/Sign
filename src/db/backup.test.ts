@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DAY_MS } from '../srs/sm2';
-import { BackupError, buildBackup, describeBackup, mergeBackup, parseBackup, type BackupData } from './backup';
+import { BackupError, backupCounts, buildBackup, mergeBackup, parseBackup, type BackupData } from './backup';
 
 const empty: BackupData = { progress: [], reviews: [], templates: [] };
 const rev = (signId: string, due: number, interval = 1) => ({ signId, lang: 'lse', ease: 2.5, interval, repetitions: 1, due });
@@ -19,11 +19,11 @@ describe('copia de seguridad', () => {
     expect(back.progress).toEqual(data.progress);
   });
 
-  it('rechaza ficheros que no son copias de Sign, con un mensaje claro', () => {
+  it('rechaza ficheros que no son copias de Sign, con el motivo', () => {
     expect(() => parseBackup('no es json')).toThrow(BackupError);
-    expect(() => parseBackup('{"app":"otra"}')).toThrow('no es una copia de Sign');
-    expect(() => parseBackup('{"app":"sign","version":99}')).toThrow('otra versión');
-    expect(() => parseBackup('{"app":"sign","version":1,"progress":[],"reviews":[{"signId":"a"}],"templates":[]}')).toThrow('dañada');
+    expect(() => parseBackup('{"app":"otra"}')).toThrow('notSign');
+    expect(() => parseBackup('{"app":"sign","version":99}')).toThrow('otherVersion');
+    expect(() => parseBackup('{"app":"sign","version":1,"progress":[],"reviews":[{"signId":"a"}],"templates":[]}')).toThrow('damaged');
   });
 
   it('al combinar no se pierde nada de este dispositivo', () => {
@@ -58,9 +58,12 @@ describe('copia de seguridad', () => {
   });
 
   it('resume la copia para confirmarla', () => {
-    expect(describeBackup({ ...empty, reviews: [rev('a', 0)], templates: [tpl('a', 1), tpl('a', 2)] })).toBe(
-      '0 lecciones completadas, 1 signo en repaso, 1 letra calibrada',
-    );
+    expect(backupCounts({ ...empty, reviews: [rev('a', 0)], templates: [tpl('a', 1), tpl('a', 2)] })).toEqual({
+      lessons: 0,
+      reviews: 1,
+      letters: 1,
+      days: 0,
+    });
   });
 });
 
@@ -72,7 +75,7 @@ describe('copia de seguridad: tiempo de estudio', () => {
 
   it('rechaza días con formato raro', () => {
     const bad = '{"app":"sign","version":1,"progress":[],"reviews":[],"templates":[],"activity":[{"day":"ayer","seconds":5}]}';
-    expect(() => parseBackup(bad)).toThrow('dañada');
+    expect(() => parseBackup(bad)).toThrow('damaged');
   });
 
   it('al combinar, de cada día se queda el mayor tiempo (no la suma)', () => {
@@ -85,7 +88,7 @@ describe('copia de seguridad: tiempo de estudio', () => {
     );
   });
 
-  it('el resumen menciona los días de estudio si los hay', () => {
-    expect(describeBackup({ ...empty, activity: [{ day: '2026-11-11', seconds: 60 }] })).toContain('1 día de estudio');
+  it('el resumen cuenta los días de estudio si los hay', () => {
+    expect(backupCounts({ ...empty, activity: [{ day: '2026-11-11', seconds: 60 }] }).days).toBe(1);
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AppShell } from './components/AppShell';
 import { FocusLayout } from './components/FocusLayout';
 import { TodayPage } from './pages/TodayPage';
@@ -25,6 +26,7 @@ function ScrollToTop() {
 }
 
 export function App() {
+  const { t } = useTranslation();
   return (
     <>
       <ScrollToTop />
@@ -42,8 +44,8 @@ export function App() {
             path="*"
             element={
               <section className="hero">
-                <h1>Página no encontrada</h1>
-                <Link to="/" className="button primary">Ir a Hoy</Link>
+                <h1>{t('app.notFound')}</h1>
+                <Link to="/" className="button primary">{t('app.goToday')}</Link>
               </section>
             }
           />
@@ -54,11 +56,11 @@ export function App() {
         <Route element={<FocusLayout />}>
           <Route path="/leccion/:lessonId" element={<LessonPage />} />
         </Route>
-        <Route element={<FocusLayout exitTo="/aprender" exitLabel="Salir a Aprender" />}>
+        <Route element={<FocusLayout exitTo="/aprender" exitLabel={t('app.exitToLearn')} />}>
           <Route path="/quiz/:lessonId" element={<QuizPage />} />
           <Route path="/quiz/unidad/:unitId" element={<QuizPage />} />
         </Route>
-        <Route element={<FocusLayout exitTo="/" exitLabel="Salir a Hoy" />}>
+        <Route element={<FocusLayout exitTo="/" exitLabel={t('app.exitToToday')} />}>
           <Route path="/repaso" element={<QuizPage />} />
           {/* Empezar (desde la invitación de Hoy): elegir lengua y ritmo, con ✕ para volver */}
           <Route path="/bienvenida" element={<WelcomePage />} />

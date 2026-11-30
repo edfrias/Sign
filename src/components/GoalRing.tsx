@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { CheckIcon, FlameIcon } from './icons';
 
 /** Anillo de la meta diaria. El dibujo es decorativo: los minutos van también en texto. */
@@ -25,12 +26,13 @@ export function GoalRing({ fraction, done }: { fraction: number; done: boolean }
 
 /** Racha: icono + número + «días», nunca solo el número. */
 export function StreakChip({ count }: { count: number }) {
+  const { t } = useTranslation();
   return (
     <span className={`streak ${count > 0 ? 'is-active' : ''}`}>
       <FlameIcon />
       <span>
-        <span className="visually-hidden">Racha: </span>
-        {count} {count === 1 ? 'día' : 'días'}
+        <span className="visually-hidden">{t('goal.streak')}</span>
+        {t('goal.days', { count })}
       </span>
     </span>
   );

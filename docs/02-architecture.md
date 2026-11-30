@@ -11,6 +11,7 @@
 | Persistence | IndexedDB via Dexie |
 | Vision | `@mediapipe/tasks-vision` (Hand Landmarker) |
 | Tests | Vitest 5 |
+| Interface language | i18next + react-i18next (Spanish, Catalan, English) |
 | Accessibility | axe-core: `scripts/a11y.mjs` (Playwright + the system's Chrome) and console warnings during development (`src/dev/axeDev.ts`) |
 
 ## Overview
@@ -50,12 +51,34 @@ src/
   quiz/                     question generation
   vision/                   MediaPipe, feature extraction, classifier, hands-free sessions
   db/                       Dexie schema and actions
-  state/                    active language (React context)
+  state/                    active sign language (React context)
+  i18n/                     interface language: i18next setup and catalogs (locales/es|ca|en.json)
   pages/                    screens
   components/               reusable components
   dev/                      development-only tools (axe)
 docs/                       this documentation
 ```
+
+## Interface language (i18n)
+
+The interface language (Spanish, Catalan, English) is independent of the sign language being learned
+(`state/LanguageContext`).
+
+- `src/i18n/index.ts` sets up i18next with the three catalogs bundled into the app: no network requests,
+  so it works offline. Initial language: the one saved in `localStorage` (`sign.locale`); otherwise the
+  first browser language the app supports; otherwise Spanish. It keeps `<html lang>` and the document
+  title in sync. It is changed from **You › App language**.
+- `locales/es.json` is the source: new keys go there first. Keys are typed from it (`i18next.d.ts`), so a
+  missing key fails `pnpm typecheck`, and `i18n.test.ts` checks that `ca` and `en` have the same keys and
+  `{{variables}}` as `es`.
+- Plurals use i18next suffixes (`_one`, `_other`) with `count`.
+- Pure logic does not produce UI text: it returns data or codes (`backupCounts`, `BackupError.code`,
+  `languageSummary`) and the screen translates them.
+- **Content is not translated**: glosses, units, lessons, categories and sign descriptions stay in Spanish,
+  as in their sources (`content/`). Sign-language names and regions are translated in the catalogs
+  (`signLanguage.names`, `signLanguage.regions`), falling back to `content/languages.json`.
+- Creative Commons licence links point to the deed in the interface language (`licenseUrl`).
+- The PWA manifest (name, description) stays in Spanish: it is one per install.
 
 ## Content model
 

@@ -14,7 +14,8 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-prac
 const REPORT_DIR = new URL('../a11y-report/', import.meta.url);
 
 /** Pantallas y estados a revisar. `prepare` deja la página en el estado que interesa;
- *  `viewport` la mide en otro tamaño (móvil: pestañas abajo en lugar de barra lateral). */
+ *  `viewport` la mide en otro tamaño (móvil: pestañas abajo en lugar de barra lateral);
+ *  `locale` cambia el idioma de la interfaz (por defecto, castellano). */
 const MOBILE = { width: 375, height: 812 };
 const PAGES = [
   // Primero: `firstRun` borra la marca de bienvenida vista; el resto de pantallas la tienen puesta
@@ -84,6 +85,12 @@ const PAGES = [
   { name: 'Práctica con cámara', path: '/practica', ready: 'role=button[name=/^Empezar práctica/]' },
   { name: 'Créditos', path: '/creditos', prepare: (page) => page.locator('details summary').first().click() },
   { name: 'Página no encontrada', path: '/no-existe' },
+  // Otros idiomas de la interfaz: textos más largos (catalán) y el atributo lang del documento
+  { name: 'Hoy (primera vez, catalán, móvil)', path: '/', firstRun: true, locale: 'ca', viewport: MOBILE, ready: 'text=Tria llengua i ritme' },
+  { name: 'Tú (catalán)', path: '/tu', locale: 'ca', ready: "h2:has-text(\"Idioma de l'aplicació\")" },
+  { name: 'Lección (inglés, móvil)', path: '/leccion/alfabeto-1', locale: 'en', viewport: MOBILE, ready: 'text=Hand only' },
+  { name: 'Práctica con cámara (inglés)', path: '/practica', locale: 'en', ready: 'role=button[name=/^Start practice/]' },
+  { name: 'Créditos (inglés)', path: '/creditos', locale: 'en', ready: 'h1:has-text("Credits and licences")' },
   // Al final: deja progreso guardado en el contexto y cambiaría las pantallas «vacías» de arriba
   { name: 'Hoy (con progreso y repaso)', path: '/', viewport: MOBILE, prepare: seedProgress },
 ];
@@ -180,11 +187,14 @@ async function main() {
         await page.addInitScript(
           p.firstRun ? "localStorage.removeItem('sign.welcomed')" : "localStorage.setItem('sign.welcomed', '1')",
         );
+        await page.addInitScript(`localStorage.setItem('sign.locale', '${p.locale ?? 'es'}')`);
         if (p.init) await page.addInitScript(p.init);
         await page.goto(base + p.path, { waitUntil: 'networkidle' });
         if (p.ready) await page.locator(p.ready).waitFor();
         await page.locator('main').waitFor();
         if (p.prepare) await p.prepare(page);
+        const htmlLang = await page.evaluate(() => document.documentElement.lang);
+        if (htmlLang !== (p.locale ?? 'es')) throw new Error(`${p.name}: <html lang="${htmlLang}">, se esperaba "${p.locale ?? 'es'}"`);
 
         const result = await new AxeBuilder({ page }).withTags(TAGS).analyze();
         const label = `${p.name} (${p.path}, ${scheme === 'light' ? 'claro' : 'oscuro'})`;

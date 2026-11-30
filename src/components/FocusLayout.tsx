@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, Outlet } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Attribution } from './Attribution';
 import { CloseIcon } from './icons';
 
@@ -19,12 +20,13 @@ export function FocusBar({ exitTo, exitLabel, children }: { exitTo: string; exit
  * Pantallas de foco (lección, quiz, repaso): sin pestañas, con ✕ para salir.
  * Sin `exitTo`, la propia pantalla pinta su FocusBar (la lección sale a su unidad).
  */
-export function FocusLayout({ exitTo, exitLabel = 'Salir' }: { exitTo?: string; exitLabel?: string }) {
+export function FocusLayout({ exitTo, exitLabel }: { exitTo?: string; exitLabel?: string }) {
+  const { t } = useTranslation();
   return (
     <div className="focus-shell">
       {exitTo && (
         <header>
-          <FocusBar exitTo={exitTo} exitLabel={exitLabel} />
+          <FocusBar exitTo={exitTo} exitLabel={exitLabel ?? t('app.exit')} />
         </header>
       )}
       <main id="contenido" tabIndex={-1}>

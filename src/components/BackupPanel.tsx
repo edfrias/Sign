@@ -1,9 +1,31 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { importProgress, readAllProgress } from '../db/actions';
-import { BackupError, MAX_BACKUP_BYTES, backupFileName, buildBackup, describeBackup, parseBackup, type Backup } from '../db/backup';
+import {
+  BackupError,
+  MAX_BACKUP_BYTES,
+  backupCounts,
+  backupDateStamp,
+  buildBackup,
+  parseBackup,
+  type Backup,
+  type BackupData,
+} from '../db/backup';
+import { intlLocale } from '../i18n';
 
 /** Descargar e importar una copia del progreso (todo vive solo en este navegador). */
 export function BackupPanel() {
+  const { t } = useTranslation();
+  /** «2 lecciones completadas, 5 signos en repaso…», en el idioma de la interfaz */
+  const describe = (b: BackupData) => {
+    const n = backupCounts(b);
+    return [
+      t('backup.summary.lessons', { count: n.lessons }),
+      t('backup.summary.reviews', { count: n.reviews }),
+      t('backup.summary.letters', { count: n.letters }),
+      ...(n.days ? [t('backup.summary.days', { count: n.days })] : []),
+    ].join(', ');
+  };
   const fileRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Backup | null>(null);
   const [message, setMessage] = useState('');
@@ -16,10 +38,10 @@ export function BackupPanel() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = backupFileName();
+    a.download = t('backup.fileName', { date: backupDateStamp() });
     a.click();
     URL.revokeObjectURL(url);
-    setMessage(`Copia descargada: ${describeBackup(backup)}.`);
+    setMessage(t('backup.downloaded', { summary: describe(backup) }));
   }
 
   async function choose(file: File | undefined) {
@@ -28,10 +50,10 @@ export function BackupPanel() {
     setPending(null);
     if (!file) return;
     try {
-      if (file.size > MAX_BACKUP_BYTES) throw new BackupError('El fichero es demasiado grande para ser una copia de Sign.');
+      if (file.size > MAX_BACKUP_BYTES) throw new BackupError('tooBig');
       setPending(parseBackup(await file.text()));
     } catch (e) {
-      setError(e instanceof BackupError ? e.message : 'No se pudo leer el fichero. Vuelve a intentarlo.');
+      setError(e instanceof BackupError ? t(`backup.errors.${e.code}`) : t('backup.errors.unreadable'));
     } finally {
       if (fileRef.current) fileRef.current.value = ''; // permite elegir el mismo fichero otra vez
     }
@@ -42,29 +64,26 @@ export function BackupPanel() {
     setBusy(true);
     try {
       await importProgress(pending);
-      setMessage('Copia importada y combinada con el progreso de este dispositivo.');
+      setMessage(t('backup.imported'));
       setPending(null);
     } catch {
-      setError('No se pudo guardar la copia en este navegador. No se ha cambiado nada; vuelve a intentarlo.');
+      setError(t('backup.errors.saveFailed'));
     } finally {
       setBusy(false);
     }
   }
 
   const exportedOn = pending?.exportedAt
-    ? new Date(pending.exportedAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(pending.exportedAt).toLocaleDateString(intlLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
   return (
     <section className="backup" aria-labelledby="backup-title">
-      <h3 id="backup-title">Copia de seguridad</h3>
-      <p className="muted">
-        Se guarda solo en este navegador. Descarga una copia para pasarlo a otro dispositivo o no perderlo si
-        borras los datos del navegador.
-      </p>
+      <h3 id="backup-title">{t('backup.title')}</h3>
+      <p className="muted">{t('backup.intro')}</p>
       <div className="actions">
-        <button type="button" className="button" onClick={download}>Descargar copia</button>
-        <button type="button" className="button" onClick={() => fileRef.current?.click()}>Importar copia…</button>
+        <button type="button" className="button" onClick={download}>{t('backup.download')}</button>
+        <button type="button" className="button" onClick={() => fileRef.current?.click()}>{t('backup.import')}</button>
         <input
           ref={fileRef}
           type="file"
@@ -79,14 +98,15 @@ export function BackupPanel() {
       {pending && (
         <div className="backup-confirm">
           <p>
-            Copia{exportedOn && <> del {exportedOn}</>}: {describeBackup(pending)}. Se combinará con lo que ya hay
-            aquí, sin borrar nada: de cada signo se queda el repaso más reciente.
+            {exportedOn
+              ? t('backup.confirmDated', { date: exportedOn, summary: describe(pending) })
+              : t('backup.confirm', { summary: describe(pending) })}
           </p>
           <div className="actions">
             <button type="button" className="button primary" disabled={busy} onClick={confirmImport} autoFocus>
-              Importar y combinar
+              {t('backup.importAndMerge')}
             </button>
-            <button type="button" className="button" disabled={busy} onClick={() => setPending(null)}>Cancelar</button>
+            <button type="button" className="button" disabled={busy} onClick={() => setPending(null)}>{t('backup.cancel')}</button>
           </div>
         </div>
       )}
