@@ -159,6 +159,18 @@ Each sign has `{ ease, interval, repetitions, due }`. After each answer it is gr
 
 ## Persistence (Dexie)
 
+**Persistent storage.** After an explicit action (completing a lesson, answering, calibrating, importing a
+backup) the app asks the browser once per session for persistent storage (`src/db/persist.ts`), so it does
+not evict the progress when space is short. Chrome grants it silently based on engagement; Firefox asks the
+user. Never from a timer, so the Firefox prompt never appears out of nowhere.
+
+**Storage notice.** The first time any main screen opens, `StorageNotice` explains what is stored and why,
+like a cookie banner but without asking for consent: everything is needed for the app to work and nothing
+leaves the device. It sits inside the content (not floating) so it never covers anything, and once dismissed
+(`sign.storageNotice`) it does not come back. The full list is in **You › Data and privacy**
+(`StorageDetails`), which also shows whether the browser has made the storage persistent.
+
+
 | Table | Key | Contents |
 |---|---|---|
 | `progress` | `[lang+lessonId]` | completed lesson, date |

@@ -141,6 +141,24 @@
       "saveFailed": "No se pudo guardar la copia en este navegador. No se ha cambiado nada; vuelve a intentarlo."
     }
   },
+  "storage": {
+    "noticeTitle": "Qué guarda Sign en este dispositivo",
+    "noticeText": "Para recordar tu progreso y tus ajustes, Sign guarda en este navegador las lecciones hechas, los repasos, los minutos de estudio, la calibración de la cámara y preferencias como el idioma. No usa cookies ni analítica, y tus datos no salen de este dispositivo.",
+    "ok": "Entendido",
+    "details": "Ver qué se guarda",
+    "detailsTitle": "Qué se guarda y por qué",
+    "progressTerm": "Tu progreso",
+    "progressDesc": "Lecciones completadas, el calendario de repaso de cada signo y los minutos de estudio de cada día. Sirve para seguir donde lo dejaste, programar los repasos y calcular la meta diaria y la racha.",
+    "calibrationTerm": "Calibración de la cámara",
+    "calibrationDesc": "Si calibras, la posición de los puntos de tu mano en cada letra: números, nunca imágenes. Sirve para reconocer mejor tus letras.",
+    "preferencesTerm": "Preferencias",
+    "preferencesDesc": "Idioma de la app, lengua de signos, meta diaria, sonido, exigencia de la cámara y si ya has visto la bienvenida y este aviso. Sirven para que la app se abra como la dejaste.",
+    "cacheTerm": "La app y las fotos",
+    "cacheDesc": "Una copia de la app, de las fotos de signos que ya has visto y del detector de manos, que se descarga de internet la primera vez que entras en Cámara. Sirve para usar Sign sin conexión.",
+    "where": "Todo se guarda solo en este navegador (almacenamiento local, IndexedDB y caché). No hay cookies, cuentas ni analítica, y nada de esto se envía a ningún servidor. Puedes borrarlo cuando quieras desde los ajustes del navegador, en los datos de este sitio.",
+    "persisted": "El navegador ha marcado estos datos como persistentes: no los borrará por su cuenta para liberar espacio.",
+    "notPersisted": "El navegador podría borrar estos datos si le falta espacio o si pasas mucho tiempo sin entrar. Descarga una copia de seguridad de vez en cuando; instalar Sign en la pantalla de inicio también ayuda."
+  },
   "today": {
     "title": "Hoy",
     "goalTitle": "Meta de hoy",

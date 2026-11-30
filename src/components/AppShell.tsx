@@ -6,6 +6,7 @@ import { languages } from '../content/loader';
 import { signLanguageLabel } from '../i18n';
 import { useLanguage } from '../state/LanguageContext';
 import { Attribution } from './Attribution';
+import { StorageNotice } from './StorageNotice';
 import { CameraIcon, DictionaryIcon, LearnIcon, TodayIcon, YouIcon } from './icons';
 
 const TABS: { to: string; label: ParseKeys; icon: ReactNode; end?: boolean }[] = [
@@ -59,6 +60,7 @@ export function AppShell() {
       </div>
 
       <main id="contenido" tabIndex={-1}>
+        <StorageNotice />
         <Outlet />
       </main>
     </div>

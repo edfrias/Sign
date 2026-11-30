@@ -141,6 +141,24 @@
       "saveFailed": "No s'ha pogut desar la còpia en aquest navegador. No s'ha canviat res; torna-ho a provar."
     }
   },
+  "storage": {
+    "noticeTitle": "Què desa Sign en aquest dispositiu",
+    "noticeText": "Per recordar el teu progrés i la teva configuració, Sign desa en aquest navegador les lliçons fetes, els repassos, els minuts d'estudi, el calibratge de la càmera i preferències com l'idioma. No fa servir galetes ni analítica, i les teves dades no surten d'aquest dispositiu.",
+    "ok": "Entesos",
+    "details": "Mostra què es desa",
+    "detailsTitle": "Què es desa i per què",
+    "progressTerm": "El teu progrés",
+    "progressDesc": "Lliçons completades, el calendari de repàs de cada signe i els minuts d'estudi de cada dia. Serveix per continuar on ho vas deixar, programar els repassos i calcular l'objectiu diari i la ratxa.",
+    "calibrationTerm": "Calibratge de la càmera",
+    "calibrationDesc": "Si calibres, la posició dels punts de la teva mà a cada lletra: nombres, mai imatges. Serveix per reconèixer millor les teves lletres.",
+    "preferencesTerm": "Preferències",
+    "preferencesDesc": "Idioma de l'aplicació, llengua de signes, objectiu diari, so, exigència de la càmera i si ja has vist la benvinguda i aquest avís. Serveixen perquè l'aplicació s'obri com la vas deixar.",
+    "cacheTerm": "L'aplicació i les fotos",
+    "cacheDesc": "Una còpia de l'aplicació, de les fotos de signes que ja has vist i del detector de mans, que es descarrega d'internet la primera vegada que entres a Càmera. Serveix per fer servir Sign sense connexió.",
+    "where": "Tot es desa només en aquest navegador (emmagatzematge local, IndexedDB i memòria cau). No hi ha galetes, comptes ni analítica, i res d'això s'envia a cap servidor. Ho pots esborrar quan vulguis des de la configuració del navegador, a les dades d'aquest lloc.",
+    "persisted": "El navegador ha marcat aquestes dades com a persistents: no les esborrarà pel seu compte per alliberar espai.",
+    "notPersisted": "El navegador podria esborrar aquestes dades si li falta espai o si passes molt de temps sense entrar-hi. Descarrega una còpia de seguretat de tant en tant; instal·lar Sign a la pantalla d'inici també hi ajuda."
+  },
   "today": {
     "title": "Avui",
     "goalTitle": "Objectiu d'avui",

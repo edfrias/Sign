@@ -184,8 +184,11 @@ async function main() {
         const page = await context.newPage();
         if (p.viewport) await page.setViewportSize(p.viewport);
         // Sin progreso, Hoy muestra la invitación a empezar: salvo en esas pantallas, se da por vista
+        // Igual con el aviso de lo que se guarda: solo aparece en las pantallas de primera vez
         await page.addInitScript(
-          p.firstRun ? "localStorage.removeItem('sign.welcomed')" : "localStorage.setItem('sign.welcomed', '1')",
+          p.firstRun
+            ? "localStorage.removeItem('sign.welcomed'); localStorage.removeItem('sign.storageNotice')"
+            : "localStorage.setItem('sign.welcomed', '1'); localStorage.setItem('sign.storageNotice', '1')",
         );
         await page.addInitScript(`localStorage.setItem('sign.locale', '${p.locale ?? 'es'}')`);
         if (p.init) await page.addInitScript(p.init);

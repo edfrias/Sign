@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 /** Preferencias pequeñas de este dispositivo, guardadas en localStorage. */
 export const SOUND_KEY = 'sign.sound';
+/** Aviso de lo que se guarda en el dispositivo: ya visto */
+export const STORAGE_NOTICE_KEY = 'sign.storageNotice';
 
 function readBoolean(key: string, fallback: boolean): boolean {
   try {

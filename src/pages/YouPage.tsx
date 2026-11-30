@@ -10,6 +10,7 @@ import { GoalChoice } from '../components/GoalChoice';
 import { useLanguage } from '../state/LanguageContext';
 import { SOUND_KEY, useStoredBoolean } from '../state/preferences';
 import { BackupPanel } from '../components/BackupPanel';
+import { StorageDetails } from '../components/StorageDetails';
 import { LOCALES, currentLocale, setLocale, signLanguageLabel } from '../i18n';
 
 /** Tú: resumen, lengua, idioma de la app, ajustes de cámara, datos y créditos. */
@@ -124,6 +125,7 @@ export function YouPage() {
       <section className="you-section" aria-labelledby="tu-datos">
         <h2 id="tu-datos">{t('you.privacy')}</h2>
         <p className="muted">{t('you.privacyText')}</p>
+        <StorageDetails />
         <BackupPanel />
       </section>
 

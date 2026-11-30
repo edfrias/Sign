@@ -220,6 +220,17 @@ main:focus { outline: none; }
 .intro-dismiss:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 479px) { .intro-actions { grid-column: 1 / -1; } }
 
+/* Aviso de lo que se guarda en el dispositivo (una vez, en cualquier pantalla principal) */
+.storage-notice { background: var(--surface-alt); }
+.storage-notice-title { margin: 0; font-weight: 600; font-size: 1.0625rem; line-height: 1.5rem; }
+
+/* Tú › Datos y privacidad: qué se guarda y para qué */
+.storage-details h3 { margin: 16px 0 8px; font-size: 1rem; }
+.storage-details dl { display: grid; gap: 10px; margin: 0 0 12px; }
+.storage-details dt { font-weight: 600; }
+.storage-details dd { margin: 2px 0 0; color: var(--muted); }
+.storage-details p { margin: 0 0 8px; }
+
 /* «Continúa»: la acción principal de la portada */
 .continue {
   display: grid; gap: 8px; justify-items: start; margin-bottom: 12px; padding: 24px;
