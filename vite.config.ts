@@ -8,14 +8,14 @@ import { VitePWA } from 'vite-plugin-pwa';
 /**
  * WASM de MediaPipe autoalojado: se sirve desde node_modules en desarrollo y se copia a dist/mediapipe/wasm
  * al construir. Así siempre coincide con la versión instalada y no hace falta ningún CDN.
- * Solo la variante clásica (con y sin SIMD), que es la que pide FilesetResolver.forVisionTasks().
+ * Solo la variante clásica con SIMD (la 1.x ya no trae otra), que es la que pide FilesetResolver.forVisionTasks().
  */
 const MEDIAPIPE_WASM_DIR = fileURLToPath(new URL('./node_modules/@mediapipe/tasks-vision/wasm/', import.meta.url));
+/** En el nombre de la caché: los ficheros no llevan hash y un WASM antiguo no sirve con el código nuevo. */
+const MEDIAPIPE_VERSION: string = JSON.parse(readFileSync(MEDIAPIPE_WASM_DIR + '../package.json', 'utf8')).version;
 const MEDIAPIPE_WASM_FILES = [
   'vision_wasm_internal.js',
   'vision_wasm_internal.wasm',
-  'vision_wasm_nosimd_internal.js',
-  'vision_wasm_nosimd_internal.wasm',
 ];
 
 function mediapipeWasm(): Plugin {
@@ -69,12 +69,12 @@ export default defineConfig({
         globIgnores: ['**/media/lse/vocabulario/**', '**/mediapipe/**'],
         runtimeCaching: [
           {
-            // WASM de MediaPipe y modelo de manos (~19 MB, autoalojados en /mediapipe/): no se precargan
+            // WASM de MediaPipe y modelo de manos (~22 MB, autoalojados en /mediapipe/): no se precargan
             // al instalar; se guardan la primera vez que se abre Cámara y desde ahí funcionan sin conexión
             urlPattern: ({ url }) => url.pathname.startsWith('/mediapipe/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'mediapipe',
+              cacheName: `mediapipe-${MEDIAPIPE_VERSION}`,
               expiration: { maxEntries: 10 },
               cacheableResponse: { statuses: [200] },
             },

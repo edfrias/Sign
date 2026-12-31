@@ -35,7 +35,7 @@ React 18, TypeScript, Vite, React Router, Dexie (IndexedDB), i18next, MediaPipe 
   needs a photo, not a dataset. See [`src/vision`](src/vision).
 - **Private by design.** Fonts, the WASM runtime and the hand model are self-hosted: the app makes no
   third-party requests.
-- **Light install.** About 1.5 MB is precached; photos and the hand detector (~19 MB) are cached on first use.
+- **Light install.** About 1.5 MB is precached; photos and the hand detector (~22 MB) are cached on first use.
 - **Accessibility is checked, not assumed.** axe-core runs on every main screen in light and dark mode, in CI.
 - **No invented signs.** All content comes from Fundación CNSE, and a test fails if a photo lacks attribution.
 

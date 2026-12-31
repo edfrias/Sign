@@ -43,9 +43,8 @@
 - [x] 192/512 PNG icons, maskable icon and `apple-touch-icon` (`pnpm icons` regenerates them).
 - [x] Upgrade to Vite 8, Vitest 5, vite-plugin-pwa 2 and React Router 7 (`pnpm audit`: from 23
       warnings to 3, all in Workbox's build-time dependencies).
-- [ ] Upgrade React 18 → 19, TypeScript 5.6 → 7 and MediaPipe 0.10 → 1.x (major versions with
-      breaking changes; MediaPipe needs a real-camera check, see "Updating MediaPipe" in
-      [02-architecture.md](02-architecture.md)).
+- [x] Upgrade to React 19 and MediaPipe 1.x (checked with a virtual camera; a real-camera check is still pending).
+- [ ] Upgrade TypeScript 5.6 → 7.
 - [x] Interface in Spanish, Catalan and English (i18next), chosen in «Tú»; sign content stays in Spanish.
 - [ ] Review of the Catalan and English translations by native speakers.
 - [x] Language-neutral PWA name («Sign»): the manifest is one per install.

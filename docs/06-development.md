@@ -23,7 +23,7 @@ The camera requires `localhost` or HTTPS.
 ## Hosting
 
 `pnpm build` produces a static site in `dist/` with no backend. The host must serve files of up to
-~11 MB (the MediaPipe WASM) and send `.wasm` files as `application/wasm`; common static hosts do both.
+~14 MB (the MediaPipe WASM) and send `.wasm` files as `application/wasm`; common static hosts do both.
 The app makes no requests to third-party services: fonts, the MediaPipe runtime and the hand model are
 all served from the same origin.
 
