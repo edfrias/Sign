@@ -43,6 +43,7 @@
     "workbox-window": "^7.4.1"
   },
   "description": "Installable web app (PWA) to learn sign languages: lessons, spaced-repetition quizzes and hands-free camera practice.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/edfrias/Sign.git"

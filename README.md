@@ -70,7 +70,8 @@ the project instructions are in [CLAUDE.md](CLAUDE.md).
 
 ## Licence
 
-The sign content and photos, including those in the screenshots, come from Fundación CNSE under
-**CC BY-NC-SA 3.0** (no commercial use): see [content/LICENSE.md](content/LICENSE.md). Sign is not affiliated
-with Fundación CNSE. The MediaPipe hand model is © Google, Apache License 2.0
-([details](docs/04-sources.md#bundled-software-models)).
+- **Code**: [MIT](LICENSE).
+- **Sign content and photos** (`content/`, `public/media/` and the photos in the screenshots): from Fundación
+  CNSE, **CC BY-NC-SA 3.0**, no commercial use. See [content/LICENSE.md](content/LICENSE.md). The app as a whole
+  cannot be used commercially while it includes them. Sign is not affiliated with Fundación CNSE.
+- **MediaPipe hand model**: © Google, Apache License 2.0 ([details](docs/04-sources.md#bundled-software-models)).
