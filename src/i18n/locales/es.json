@@ -143,7 +143,7 @@
   },
   "storage": {
     "noticeTitle": "Qué guarda Sign en este dispositivo",
-    "noticeText": "Para recordar tu progreso y tus ajustes, Sign guarda en este navegador las lecciones hechas, los repasos, los minutos de estudio, la calibración de la cámara y preferencias como el idioma. No usa cookies ni analítica, y tus datos no salen de este dispositivo.",
+    "noticeText": "Tu progreso y tus ajustes se guardan solo en este navegador. Sin cookies ni analítica.",
     "ok": "Entendido",
     "details": "Ver qué se guarda",
     "detailsTitle": "Qué se guarda y por qué",

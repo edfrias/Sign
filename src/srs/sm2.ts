@@ -39,6 +39,17 @@ export function review(state: ReviewState, quality: Quality, now: number): Revie
   return { ...state, ease, interval, repetitions, due: now + interval * DAY_MS };
 }
 
+/**
+ * Respuesta de un quiz. Repetir una lección antes de que toque no cuenta como repaso: sin esperar el
+ * intervalo, acertar tres veces en una tarde aplazaría el signo dos semanas. Un fallo sí cuenta
+ * siempre, salvo que el signo ya esté reiniciado (no se penaliza la facilidad dos veces).
+ */
+export function answerReview(state: ReviewState, quality: Quality, now: number): ReviewState {
+  const early = !isDue(state, now);
+  if (early && (quality >= 3 || state.repetitions === 0)) return state;
+  return review(state, quality, now);
+}
+
 export function isDue(state: ReviewState, now: number): boolean {
   return state.due <= now;
 }

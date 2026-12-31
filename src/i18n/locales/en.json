@@ -143,7 +143,7 @@
   },
   "storage": {
     "noticeTitle": "What Sign stores on this device",
-    "noticeText": "To remember your progress and settings, Sign stores in this browser the lessons you have done, your reviews, your study minutes, your camera calibration and preferences such as the language. It uses no cookies or analytics, and your data never leaves this device.",
+    "noticeText": "Your progress and settings are stored only in this browser. No cookies or analytics.",
     "ok": "Got it",
     "details": "See what is stored",
     "detailsTitle": "What is stored and why",

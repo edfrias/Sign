@@ -190,6 +190,10 @@ Each sign has `{ ease, interval, repetitions, due }`. After each answer it is gr
 - < 3 → `repetitions = 0`, `interval = 1` day.
 - ≥ 3 → interval 1, 6 and then `interval × ease`; `ease` is adjusted according to the grade (minimum 1.3).
 
+Quizzes go through `answerReview`, which only advances the schedule when the sign is due: repeating a lesson
+the same afternoon does not push it weeks away. A wrong answer always resets the sign, but only once until
+it is due again.
+
 ## Persistence (Dexie)
 
 **Persistent storage.** After an explicit action (completing a lesson, answering, calibrating, importing a
@@ -197,7 +201,7 @@ backup) the app asks the browser once per session for persistent storage (`src/d
 not evict the progress when space is short. Chrome grants it silently based on engagement; Firefox asks the
 user. Never from a timer, so the Firefox prompt never appears out of nowhere.
 
-**Storage notice.** The first time any main screen opens, `StorageNotice` explains what is stored and why,
+**Storage notice.** The first time any main screen opens, `StorageNotice` says briefly where progress is stored,
 like a cookie banner but without asking for consent: everything is needed for the app to work and nothing
 leaves the device. It sits inside the content (not floating) so it never covers anything, and once dismissed
 (`sign.storageNotice`) it does not come back. The full list is in **You › Data and privacy**
