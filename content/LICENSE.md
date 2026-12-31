@@ -12,4 +12,5 @@ The alphabet and vocabulary images were resized and converted to WebP with
 `scripts/import-cnse-alphabet.mjs` and `scripts/import-cnse-vocabulary.mjs`; their content has not
 been modified.
 
-The application's source code (`src/`, `scripts/`, configuration) is independent of this licence.
+The application's source code (`src/`, `scripts/`, configuration) is independent of this licence and is
+released under the [MIT licence](../LICENSE).

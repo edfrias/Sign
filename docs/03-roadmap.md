@@ -39,7 +39,7 @@
 - [x] Export/import progress (merges instead of replacing).
 - [x] Automated accessibility audit with axe (`pnpm a11y`): every screen × light/dark, plus passes in Catalan and English, no issues.
 - [ ] Manual testing with keyboard and screen reader (NVDA / VoiceOver).
-- [ ] Run `pnpm a11y` in CI (GitHub Actions).
+- [x] Typecheck, tests, build and `pnpm a11y` in CI (GitHub Actions).
 - [x] 192/512 PNG icons, maskable icon and `apple-touch-icon` (`pnpm icons` regenerates them).
 - [x] Upgrade to Vite 8, Vitest 5, vite-plugin-pwa 2 and React Router 7 (`pnpm audit`: from 23
       warnings to 3, all in Workbox's build-time dependencies).
@@ -53,6 +53,13 @@
 - [x] Self-hosted MediaPipe (WASM from `node_modules`, model in `public/mediapipe`): no requests to
       Google or CDNs at runtime. Model licence (Apache 2.0) checked against the official model card.
 - [x] Dependabot: monthly dependency-update PRs, MediaPipe in its own group.
+
+## Phase 5 · Sentences
+LSE does not follow Spanish word order, so grammar comes before any sentence content.
+- [ ] Study LSE grammar (see [grammar references](04-sources.md#grammar-references-lse)).
+- [ ] Choose two or three basic structures and write a pilot lesson with our own examples.
+- [ ] Review of the pilot lesson by an LSE signer **before publishing it**.
+- [ ] Decide how the content model represents sentences.
 
 ## v2 and beyond
 - Dynamic signs (sequences + DTW).
