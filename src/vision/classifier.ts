@@ -15,7 +15,7 @@ export interface Match {
 
 /**
  * Distancia máxima a la plantilla del signo objetivo para darlo por bueno.
- * Valores iniciales: ajustarlos con pruebas reales de cámara.
+ * Probados con una webcam real; si se cambian, repetir la prueba.
  */
 export const TOLERANCE = {
   estricta: 0.25,

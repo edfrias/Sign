@@ -32,8 +32,8 @@
 - [x] Practice redesign: honest feedback band, full-screen focus mode readable at 1 m, setup tips,
       edge cases (nobody in front, tab switches, disconnected camera, wrong calibrations), one primary
       action, phone/tablet layouts and screen-reader announcements only on events.
-- [ ] Test with a real camera and tune `TOLERANCE` (`src/vision/classifier.ts`). So far only tested
-      with a virtual camera that streams the reference photos.
+- [x] Test with a real webcam.
+- [ ] Tell M and N apart better: streaming the reference photo of N through a virtual camera is read as M.
 
 ## Phase 4 · Polish
 - [x] Export/import progress (merges instead of replacing).
@@ -43,9 +43,9 @@
 - [x] 192/512 PNG icons, maskable icon and `apple-touch-icon` (`pnpm icons` regenerates them).
 - [x] Upgrade to Vite 8, Vitest 5, vite-plugin-pwa 2 and React Router 7 (`pnpm audit`: from 23
       warnings to 3, all in Workbox's build-time dependencies).
-- [ ] Upgrade React 18 → 19, TypeScript 5.6 → 7 and MediaPipe 0.10 → 1.x (major versions with
-      breaking changes; MediaPipe needs a real-camera check, see "Updating MediaPipe" in
-      [02-architecture.md](02-architecture.md)).
+- [x] Upgrade to React 19 and MediaPipe 1.x (MediaPipe 1.x finds the hands in the same
+      place in every photo; checked with a virtual camera).
+- [ ] Upgrade TypeScript 5.6 → 7.
 - [x] Interface in Spanish, Catalan and English (i18next), chosen in «Tú»; sign content stays in Spanish.
 - [ ] Review of the Catalan and English translations by native speakers.
 - [x] Language-neutral PWA name («Sign»): the manifest is one per install.

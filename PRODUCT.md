@@ -75,7 +75,7 @@ with movement), *dactilología* (fingerspelling), *unidad / lección*, *repaso* 
 *calibración*, *exigencia* (camera strictness; *tolerance* in the code).
 
 **Undecided**
-- Camera tolerance has only been tested with a virtual camera, not with real webcams and hands.
+- Camera practice has been tried with one real webcam and works well; M and N can still be confused.
 - Whether to add videos (DILSE) for signs with movement.
 - Whether ASL (currently 3 unverified letters) becomes a real second language.
 - The Catalan and English translations have not yet been reviewed by native speakers.
