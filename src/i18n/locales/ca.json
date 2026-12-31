@@ -143,7 +143,7 @@
   },
   "storage": {
     "noticeTitle": "Què desa Sign en aquest dispositiu",
-    "noticeText": "Per recordar el teu progrés i la teva configuració, Sign desa en aquest navegador les lliçons fetes, els repassos, els minuts d'estudi, el calibratge de la càmera i preferències com l'idioma. No fa servir galetes ni analítica, i les teves dades no surten d'aquest dispositiu.",
+    "noticeText": "El teu progrés i la teva configuració es desen només en aquest navegador. Sense galetes ni analítica.",
     "ok": "Entesos",
     "details": "Mostra què es desa",
     "detailsTitle": "Què es desa i per què",
