@@ -52,8 +52,7 @@ pnpm dev      # http://localhost:5173
 
 ## Status
 
-Work in progress. The camera has only been tested with a virtual webcam so far, so its tolerance still needs
-tuning with real hands. Letters and signs with movement are learnt from photos only. American Sign Language
+Work in progress. Camera practice works with a real webcam; the hardest pair to tell apart is M and N. Letters and signs with movement are learnt from photos only. American Sign Language
 is a small sample to prove that the content model supports more languages. Next steps are in the
 [roadmap](docs/03-roadmap.md).
 
