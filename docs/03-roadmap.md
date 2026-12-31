@@ -39,7 +39,7 @@
 - [x] Export/import progress (merges instead of replacing).
 - [x] Automated accessibility audit with axe (`pnpm a11y`): every screen × light/dark, plus passes in Catalan and English, no issues.
 - [ ] Manual testing with keyboard and screen reader (NVDA / VoiceOver).
-- [ ] Run `pnpm a11y` in CI (GitHub Actions).
+- [x] Typecheck, tests, build and `pnpm a11y` in CI (GitHub Actions).
 - [x] 192/512 PNG icons, maskable icon and `apple-touch-icon` (`pnpm icons` regenerates them).
 - [x] Upgrade to Vite 8, Vitest 5, vite-plugin-pwa 2 and React Router 7 (`pnpm audit`: from 23
       warnings to 3, all in Workbox's build-time dependencies).
