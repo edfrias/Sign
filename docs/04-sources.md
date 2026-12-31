@@ -12,6 +12,18 @@ Reviewed on 2026-11-10 (DILSE legal notice read the same day). Licences can chan
 | [Spread the Sign](https://www.spreadthesign.com/es.es/alphabet/22/) (European Sign Language Centre) | MP4 video of each letter of the LSE alphabet and a multi-language dictionary (useful for ASL and others) | © with no published open licence | 🔗 Link only. Do not download or embed |
 | [Sématos](https://www.sematos.eu/es/lse) | ~6,000 LSE signs on video, also LSF, LSC and ISL; includes games | © Sématos. Its terms forbid systematic downloading and redistributing videos | 🔗 Link only, as an external resource |
 
+## Grammar references (LSE)
+
+Reviewed on 2026-12-31. For learning the grammar before teaching sentences; nothing from them is included in Sign.
+
+| Source | What it offers | Conditions | Use in Sign |
+|---|---|---|---|
+| [GramLSE](https://cnlse.es/es/recursos/gramlse/indice) (CNLSE) | Online LSE grammar, still being written. In syntax only the noun phrase chapter has a page; sentence structure is listed but not linked. Verb agreement is available under morphology | The [legal notice](https://cnlse.es/es/legal/aviso-y-privacidad/cnlse_avisolegal.pdf) of cnlse.es only allows personal, private, non-profit use and forbids transformation and hosting on other servers. Anything else needs written consent from Fundación CNSE | 📖 Study only. Do not copy text, images or videos |
+| Herrero Blanco, Á. (2009), [*Gramática didáctica de la lengua de signos española (LSE)*](https://cnlse.es/es/recursos/biblioteca/gramatica-didactica-de-la-lengua-de-signos-espanola-lse), Ediciones SM, ISBN 978-84-675-9809-4 | Progressive grammar with more than 1,100 examples and exercises with solutions, suitable for self-study. On paper | No open licence stated: treat as all rights reserved | 📖 Study only. Do not copy examples or photos |
+
+Grammar rules can be explained in our own words, citing the source. Example sentences must be our own and
+checked by an LSE signer before they are published.
+
 ## What CC BY-NC-SA 3.0 implies
 
 - **BY**: every image or video must credit "Fundación CNSE", with a link to the source and to the licence.

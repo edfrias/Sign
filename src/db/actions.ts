@@ -1,5 +1,5 @@
 import { db } from './db';
-import { newReview, review, type Quality } from '../srs/sm2';
+import { answerReview, newReview, type Quality } from '../srs/sm2';
 import { mergeBackup, type BackupData } from './backup';
 import { dayKey } from '../progress/activity';
 import { requestPersistentStorage } from './persist';
@@ -21,7 +21,7 @@ export async function recordAnswer(lang: string, signId: string, quality: Qualit
   const now = Date.now();
   await db.transaction('rw', db.reviews, async () => {
     const current = (await db.reviews.get(signId)) ?? newReview(signId, lang, now);
-    await db.reviews.put(review(current, quality, now));
+    await db.reviews.put(answerReview(current, quality, now));
   });
 }
 
