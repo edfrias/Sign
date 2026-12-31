@@ -54,6 +54,13 @@
       Google or CDNs at runtime. Model licence (Apache 2.0) checked against the official model card.
 - [x] Dependabot: monthly dependency-update PRs, MediaPipe in its own group.
 
+## Phase 5 · Sentences
+LSE does not follow Spanish word order, so grammar comes before any sentence content.
+- [ ] Study LSE grammar (see [grammar references](04-sources.md#grammar-references-lse)).
+- [ ] Choose two or three basic structures and write a pilot lesson with our own examples.
+- [ ] Review of the pilot lesson by an LSE signer **before publishing it**.
+- [ ] Decide how the content model represents sentences.
+
 ## v2 and beyond
 - Dynamic signs (sequences + DTW).
 - Facial expressions (MediaPipe Face Landmarker).
